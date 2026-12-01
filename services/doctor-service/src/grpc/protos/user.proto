@@ -1,0 +1,34 @@
+syntax = "proto3";
+
+package user;
+
+// User service RPC methods
+service UserService {
+  rpc GetUser (GetUserRequest)
+      returns (GetUserResponse);
+  rpc VerifyDoctorLicense(VerifyDoctorLicenseRequest)
+      returns (VerifyDoctorLicenseResponse);
+}
+
+// Get user
+message GetUserRequest {
+  string user_id = 1;
+}
+
+message GetUserResponse {
+  string user_id = 1;
+  string email = 4;
+  string role = 6;
+  string status = 7;
+}
+
+// Verify licence number
+message VerifyDoctorLicenseRequest {
+  string user_id = 1;
+  string license_number = 2;
+}
+
+message VerifyDoctorLicenseResponse {
+    bool is_verified = 1;
+    string message = 2;
+}

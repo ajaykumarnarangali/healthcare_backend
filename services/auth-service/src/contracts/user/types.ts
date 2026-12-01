@@ -1,5 +1,12 @@
 import type { Request as ExpressRequest } from "express";
-import type { acceptInvitationBody, acceptInvitationQuery, adminInviteBody, createPatientProfileBody, GetUsersPathParam, updatePatientProfileBody } from "../user/schema.js";
+import type {
+    acceptInvitationBody,
+    acceptInvitationQuery,
+    adminInviteBody,
+    createPatientProfileBody,
+    GetUsersPathParam,
+    updatePatientProfileBody
+} from "../user/schema.js";
 
 type AuthenticatedUser = {
     userId: string;

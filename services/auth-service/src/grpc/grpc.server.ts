@@ -12,7 +12,8 @@ function registerGrpcService(server: grpc.Server): void {
         (userProto.user as any).UserService.service,
         {
             GetUser: userHandler.getUser,
-            GetInvitedHospitalIds: userHandler.getAdminAssociatedHospIds
+            GetInvitedHospitalIds: userHandler.getAdminAssociatedHospIds,
+            VerifyDoctorLicense: userHandler.verifyDoctorLicense
         }
     );
 }
@@ -20,7 +21,7 @@ function registerGrpcService(server: grpc.Server): void {
 function getCertificate() {
     const __filename = fileURLToPath(import.meta.url);
     const __dirname = path.dirname(__filename);
-    
+
     const CERT_PATH = path.resolve(
         __dirname,
         '../../infrastructure/certificates'

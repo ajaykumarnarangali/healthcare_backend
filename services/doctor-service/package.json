@@ -17,6 +17,8 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
+    "@grpc/grpc-js": "^1.14.7",
+    "@grpc/proto-loader": "^0.8.1",
     "@ts-rest/core": "^3.52.1",
     "@ts-rest/express": "^3.52.1",
     "cookie-parser": "^1.4.7",

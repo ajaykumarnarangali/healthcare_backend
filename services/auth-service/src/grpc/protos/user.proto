@@ -8,6 +8,8 @@ service UserService {
       returns (GetUserResponse);
   rpc GetInvitedHospitalIds (GetInvitedHospitalIdsRequest)
       returns (GetInvitedHospitalIdsResponse);
+  rpc VerifyDoctorLicense(VerifyDoctorLicenseRequest)
+      returns (VerifyDoctorLicenseResponse);
 }
 
 // Get user
@@ -27,4 +29,15 @@ message GetInvitedHospitalIdsRequest {}
 
 message GetInvitedHospitalIdsResponse {
   repeated string hospital_ids = 1;
+}
+
+// Verify licence number
+message VerifyDoctorLicenseRequest {
+  string user_id = 1;
+  string license_number = 2;
+}
+
+message VerifyDoctorLicenseResponse {
+    bool is_verified = 1;
+    string message = 2;
 }
