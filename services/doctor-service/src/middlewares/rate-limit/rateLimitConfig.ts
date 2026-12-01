@@ -1,7 +1,7 @@
 const FIFTEEN_MINUTES = 15 * 60 * 1000;
 
 export type RateLimitEndpoint =
-    | "patientRegister";
+    | "createDoctorProfile";
 
 export type RateLimitConfig = {
     name: string,
@@ -10,8 +10,8 @@ export type RateLimitConfig = {
     keyTypes: Array<"ip" | "email" | "userId">;
 };
 export const rateLimitConfig: Record<RateLimitEndpoint, RateLimitConfig> = {
-    patientRegister: {
-        name: "auth:patient-reg",
+    createDoctorProfile: {
+        name: "doctor:create-professionalInfo",
         windowMs: FIFTEEN_MINUTES,
         limit: 5,
         keyTypes: ["ip"]

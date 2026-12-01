@@ -1,0 +1,16 @@
+import { STATUS_CODES } from "../constants/statusCodes.js";
+import type { createDoctorProfileRequest } from "../contracts/types.js";
+
+export async function createDoctorProfile(req: createDoctorProfileRequest) {
+    const { userId } = req.user!;
+    const payload = req.body;
+
+    console.log("Payload", payload);
+    return {
+        status: STATUS_CODES.CREATED,
+        body: {
+            success: true,
+            message: "Doctor professional profile created successfully."
+        }
+    };
+}
