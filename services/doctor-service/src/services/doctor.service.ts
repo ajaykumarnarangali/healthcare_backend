@@ -39,4 +39,41 @@ export async function createDoctorProfile(data: createDoctorProfileBody, userId:
         );
     }
 
+    const isIndependentPracticeEnabled = data.independentPracticeEnabled;
+    let professionalData;
+    let clinicData;
+
+    if (isIndependentPracticeEnabled) {
+        const {
+            clinicAddress,
+            latitude,
+            longitude,
+            onlineConsultationEnabled,
+            offlineConsultationEnabled,
+            ...professionalInfo
+        } = data;
+
+        professionalData = professionalInfo;
+
+        clinicData = {
+            clinicAddress,
+            latitude,
+            longitude,
+            onlineConsultationEnabled,
+            offlineConsultationEnabled
+        };
+    } else {
+        professionalData = data;
+        clinicData = null;
+    }
+
+    const {
+        professionalInfo,
+        clinicInfo
+    } = await doctorRepository.createProfile(userId, professionalData, clinicData);
+
+    return {
+        professionalInfo,
+        clinicInfo
+    }
 }

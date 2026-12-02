@@ -1,6 +1,5 @@
 import { z } from "zod";
 
-
 export const createDoctorProfile = z.object({
     licenseNumber: z.string()
         .trim()
@@ -95,7 +94,7 @@ export const createDoctorProfile = z.object({
 });
 
 export type createDoctorProfileBody =
-    z.infer<typeof createDoctorProfile>;
+    z.input<typeof createDoctorProfile>;
 
 export const createDoctorProfileResponse = z.object({
     success: z.boolean(),

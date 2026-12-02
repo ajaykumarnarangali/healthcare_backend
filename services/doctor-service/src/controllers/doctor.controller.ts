@@ -7,7 +7,10 @@ export async function createDoctorProfile(req: createDoctorProfileRequest) {
     const { userId } = req.user!;
     const payload = req.body;
 
-    const doctorProfile = await doctorService.createDoctorProfile(payload, userId);
+    const {
+        professionalInfo,
+        clinicInfo
+    } = await doctorService.createDoctorProfile(payload, userId);
 
     return {
         status: STATUS_CODES.CREATED,
@@ -15,7 +18,8 @@ export async function createDoctorProfile(req: createDoctorProfileRequest) {
             success: true,
             message: "Doctor professional profile created successfully.",
             data: {
-                doctorProfile
+                professionalInfo,
+                clinicInfo
             }
         }
     };
