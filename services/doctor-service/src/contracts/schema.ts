@@ -6,9 +6,9 @@ export const createDoctorProfile = z.object({
         .min(10, "License number must contain at least 10 characters")
         .max(100, "License number cannot exceed 100 characters"),
 
-    experienceYears: z.number()
-        .int("Experience must be a whole number")
-        .min(0, "Experience cannot be negative"),
+    experienceYears: z.coerce.number({ invalid_type_error: "Experience must be a valid number" })
+        .min(0, "Experience cannot be negative")
+        .max(60, "Experience cannot exceed 60 years"),
 
     specialization: z.string()
         .trim()
@@ -24,6 +24,7 @@ export const createDoctorProfile = z.object({
         .trim()
         .min(5, "Clinic address must contain at least 5 characters")
         .max(500, "Clinic address cannot exceed 500 characters")
+        .nullable()
         .optional(),
 
     bio: z.string()
@@ -67,6 +68,7 @@ export const createDoctorProfile = z.object({
     }
 
     if (
+        data.independentPracticeEnabled &&
         !data.offlineConsultationEnabled &&
         !data.onlineConsultationEnabled
     ) {

@@ -66,7 +66,14 @@ export async function createProfile(
                 license_verified
             )
             VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
-            RETURNING *
+            RETURNING
+                id,
+                license_number AS "licenseNumber",
+                experience_years AS "experienceYears",
+                specialization,
+                qualification,
+                bio,
+                independent_practice_enabled AS "independentPracticeEnabled";
         `;
 
         const values1 = [
@@ -86,7 +93,7 @@ export async function createProfile(
         let clinicInfo = null;
 
         if (clinicData) {
-            const query2 = `
+           const query2 = `
                 INSERT INTO doctor_clinic_details (
                     doctor_professional_info_id,
                     address,
@@ -96,9 +103,13 @@ export async function createProfile(
                     online_consultation_enabled
                 )
                 VALUES ($1, $2, $3, $4, $5, $6)
-                RETURNING *
+                RETURNING
+                    address AS "clinicAddress",
+                    latitude,
+                    longitude,
+                    offline_consultation_enabled AS "offlineConsultationEnabled",
+                    online_consultation_enabled AS "onlineConsultationEnabled";
             `;
-
             const values2 = [
                 professionalInfo.id,
                 clinicData.clinicAddress,

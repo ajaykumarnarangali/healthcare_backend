@@ -7,7 +7,7 @@ CREATE TABLE doctor_professional_info (
     license_verified BOOLEAN NOT NULL DEFAULT FALSE,
     specialization VARCHAR(100) NOT NULL,
     qualification VARCHAR(255) NOT NULL,
-    experience_years INTEGER NOT NULL DEFAULT 0,
+    experience_years NUMERIC(4,1) NOT NULL DEFAULT 0,
     bio TEXT,
     independent_practice_enabled BOOLEAN NOT NULL DEFAULT FALSE
 );
