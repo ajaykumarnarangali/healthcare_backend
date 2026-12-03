@@ -93,7 +93,7 @@ export async function createProfile(
         let clinicInfo = null;
 
         if (clinicData) {
-           const query2 = `
+            const query2 = `
                 INSERT INTO doctor_clinic_details (
                     doctor_professional_info_id,
                     address,
@@ -120,7 +120,15 @@ export async function createProfile(
             ];
 
             const result = await client.query(query2, values2);
-            clinicInfo = result.rows[0];
+            clinicInfo = {
+                ...result.rows[0],
+                latitude: result.rows[0].latitude !== null
+                    ? Number(result.rows[0].latitude)
+                    : null,
+                longitude: result.rows[0].longitude !== null
+                    ? Number(result.rows[0].longitude)
+                    : null,
+            };
         }
         await client.query("COMMIT");
 
@@ -135,4 +143,66 @@ export async function createProfile(
     } finally {
         await client.release();
     }
+}
+
+export async function getFullDoctorProfile(userId: string) {
+    const pool = getPool();
+
+    const query = `
+        SELECT
+            dpi.id,
+            dpi.user_id AS "userId",
+            dpi.license_number AS "licenseNumber",
+            dpi.license_verified AS "licenseVerified",
+            dpi.experience_years AS "experienceYears",
+            dpi.specialization,
+            dpi.qualification,
+            dpi.bio,
+            dpi.independent_practice_enabled AS "independentPracticeEnabled",
+
+            dcd.address AS "clinicAddress",
+            dcd.latitude,
+            dcd.longitude,
+            dcd.offline_consultation_enabled AS "offlineConsultationEnabled",
+            dcd.online_consultation_enabled AS "onlineConsultationEnabled"
+
+        FROM doctor_professional_info dpi
+        LEFT JOIN doctor_clinic_details dcd
+            ON dcd.doctor_professional_info_id = dpi.id
+
+        WHERE dpi.user_id = $1
+        LIMIT 1;
+    `;
+
+    const result = await pool.query(query, [userId]);
+
+    if (!result.rows.length) {
+        return {
+            professionalInfo: null,
+            clinicInfo: null,
+        };
+    }
+
+    const row = result.rows[0];
+
+    return {
+        professionalInfo: {
+            id: row.id,
+            userId: row.userId,
+            licenseNumber: row.licenseNumber,
+            licenseVerified: row.licenseVerified,
+            experienceYears: row.experienceYears,
+            specialization: row.specialization,
+            qualification: row.qualification,
+            bio: row.bio,
+            independentPracticeEnabled: row.independentPracticeEnabled,
+        },
+        clinicInfo: row.clinicAddress !== null ? {
+            clinicAddress: row.clinicAddress,
+            latitude: row.latitude !== null ? Number(row.latitude) : null,
+            longitude: row.longitude !== null ? Number(row.longitude) : null,
+            offlineConsultationEnabled: row.offlineConsultationEnabled,
+            onlineConsultationEnabled: row.onlineConsultationEnabled,
+        } : null,
+    };
 }

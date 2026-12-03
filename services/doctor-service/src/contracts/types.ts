@@ -26,3 +26,10 @@ export type createDoctorProfileRequest = AppRequest<
     undefined,
     undefined
 >;
+
+export type emptyRequest = AppRequest<
+    undefined,
+    undefined,
+    undefined,
+    undefined
+>;

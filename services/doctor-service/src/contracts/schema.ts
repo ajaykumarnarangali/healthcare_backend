@@ -102,3 +102,8 @@ export const createDoctorProfileResponse = z.object({
     success: z.boolean(),
     message: z.string()
 });
+
+export const getDoctorProfileResponse = z.object({
+    success: z.boolean(),
+    message: z.string()
+});

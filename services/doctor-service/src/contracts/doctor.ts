@@ -12,5 +12,12 @@ export const doctorContract = c.router({
         responses: {
             201: DoctorSchema.createDoctorProfileResponse,
         }
+    },
+    getDoctorProfile: {
+        method: "GET",
+        path: `${BASIC_ENDPOINT}/professional-info`,
+        responses: {
+            200: DoctorSchema.getDoctorProfileResponse,
+        }
     }
 });

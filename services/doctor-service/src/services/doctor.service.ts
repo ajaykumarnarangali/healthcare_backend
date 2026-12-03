@@ -1,9 +1,13 @@
-import { STATUS_CODES } from "../constants/statusCodes.js";
 import * as doctorRepository from "../repositories/doctor.repository.js";
 import * as userService from "../services/user.grpc.service.js";
 import type { createDoctorProfileBody } from "../contracts/schema.js";
 import { APIError } from "../error/APIError.js";
-
+import { retry } from "../utils/retry.js";
+import { getRedisClient } from "../loaders/redisLoader.js";
+import {
+    REDIS_KEYS,
+    STATUS_CODES
+} from "../constants/index.js";
 
 export async function createDoctorProfile(data: createDoctorProfileBody, userId: string) {
 
@@ -71,6 +75,57 @@ export async function createDoctorProfile(data: createDoctorProfileBody, userId:
         professionalInfo,
         clinicInfo
     } = await doctorRepository.createProfile(userId, professionalData, clinicData);
+
+    return {
+        professionalInfo,
+        clinicInfo
+    }
+}
+
+export async function getDoctorProfile(userId: string) {
+
+    const redisClient = getRedisClient();
+    const redisKey = REDIS_KEYS.doctorProfile(userId);
+    let cachedProfile: string | null = null;
+
+    try {
+        cachedProfile = await retry(
+            () => redisClient.get(redisKey),
+            3,
+            2000,
+            "Get doctor profile from Redis"
+        );
+    } catch (error) {
+        console.error("Failed to retrieve doctor profile from Redis", error);
+    }
+
+    if (cachedProfile) {
+        const { professionalInfo, clinicInfo } = JSON.parse(cachedProfile);
+        return {
+            professionalInfo,
+            clinicInfo,
+        };
+    }
+
+    const { professionalInfo, clinicInfo } = await doctorRepository.getFullDoctorProfile(userId);
+
+    try {
+        await retry(
+            () => redisClient.set(
+                redisKey,
+                JSON.stringify({
+                    professionalInfo,
+                    clinicInfo
+                }),
+                { EX: 1800 }
+            ),
+            3,
+            2000,
+            "Cache doctor profile in Redis"
+        );
+    } catch (error) {
+        console.error("Failed to cache doctor profile", error);
+    }
 
     return {
         professionalInfo,

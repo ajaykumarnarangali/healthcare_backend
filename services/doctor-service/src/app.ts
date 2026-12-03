@@ -9,7 +9,7 @@ const app = express();
 
 async function Loader() {
   await connectDatabase();
-  // await connectRedis();
+  await connectRedis();
   expressLoader(app);
 }
 
