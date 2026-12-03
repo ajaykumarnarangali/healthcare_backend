@@ -45,3 +45,25 @@ export async function getDoctorProfile(req: emptyRequest) {
         }
     };
 }
+
+export async function udpateDoctorProfile(req: emptyRequest) {
+    const { userId } = req.user!;
+    const payload = req.body;
+
+    const {
+        professionalInfo,
+        clinicInfo
+    } = await doctorService.updateDoctorProfile(payload, userId);
+
+    return {
+        status: STATUS_CODES.OK,
+        body: {
+            success: true,
+            message: "Doctor professional profile udpated successfully.",
+            data: {
+                professionalInfo,
+                clinicInfo
+            }
+        }
+    };
+}

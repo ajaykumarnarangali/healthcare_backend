@@ -19,5 +19,13 @@ export const doctorContract = c.router({
         responses: {
             200: DoctorSchema.getDoctorProfileResponse,
         }
+    },
+    updateDoctorProfile: {
+        method: "PATCH",
+        path: `${BASIC_ENDPOINT}/professional-info`,
+        body: DoctorSchema.updateDoctorProfile,
+        responses: {
+            200: DoctorSchema.updateDoctorProfileResponse,
+        }
     }
 });

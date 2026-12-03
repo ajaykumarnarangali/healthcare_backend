@@ -1,6 +1,6 @@
 import * as doctorRepository from "../repositories/doctor.repository.js";
 import * as userService from "../services/user.grpc.service.js";
-import type { createDoctorProfileBody } from "../contracts/schema.js";
+import type { createDoctorProfileBody, udpateDoctorProfileBody } from "../contracts/schema.js";
 import { APIError } from "../error/APIError.js";
 import { retry } from "../utils/retry.js";
 import { getRedisClient } from "../loaders/redisLoader.js";
@@ -76,6 +76,26 @@ export async function createDoctorProfile(data: createDoctorProfileBody, userId:
         clinicInfo
     } = await doctorRepository.createProfile(userId, professionalData, clinicData);
 
+    const redisClient = getRedisClient();
+    const redisKey = REDIS_KEYS.doctorProfile(userId);
+    try {
+        await retry(
+            () => redisClient.set(
+                redisKey,
+                JSON.stringify({
+                    professionalInfo,
+                    clinicInfo
+                }),
+                { EX: 1800 }
+            ),
+            3,
+            2000,
+            "Cache doctor profile in Redis"
+        );
+    } catch (error) {
+        console.error("Failed to cache doctor profile", error);
+    }
+
     return {
         professionalInfo,
         clinicInfo
@@ -131,4 +151,18 @@ export async function getDoctorProfile(userId: string) {
         professionalInfo,
         clinicInfo
     }
+}
+
+export async function updateDoctorProfile(data: udpateDoctorProfileBody, userId: string) {
+
+    const existingProfile =
+        await doctorRepository.getDoctorProfile(userId);
+
+    if (existingProfile) {
+        throw new APIError(
+            STATUS_CODES.CONFLICT,
+            "Doctor profile doesn't exists"
+        );
+    } 
+
 }

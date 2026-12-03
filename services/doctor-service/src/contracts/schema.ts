@@ -1,12 +1,12 @@
 import { z } from "zod";
 
-export const createDoctorProfile = z.object({
+export const doctorProfileBase = z.object({
     licenseNumber: z.string()
         .trim()
         .min(10, "License number must contain at least 10 characters")
         .max(100, "License number cannot exceed 100 characters"),
 
-    experienceYears: z.coerce.number({ invalid_type_error: "Experience must be a valid number" })
+    experienceYears: z.coerce.number()
         .min(0, "Experience cannot be negative")
         .max(60, "Experience cannot exceed 60 years"),
 
@@ -48,52 +48,54 @@ export const createDoctorProfile = z.object({
 
     offlineConsultationEnabled: z.boolean().optional(),
     onlineConsultationEnabled: z.boolean().optional(),
-}).superRefine((data, ctx) => {
-    if (data.independentPracticeEnabled && !data.clinicAddress?.trim()) {
-        ctx.addIssue({
-            code: "custom",
-            message: "Clinic address is required for independent practice",
-            path: ["clinicAddress"],
-        });
-    }
-
-    if (
-        (data.latitude == null) !== (data.longitude == null)
-    ) {
-        ctx.addIssue({
-            code: "custom",
-            message: "Latitude and longitude must be provided together",
-            path: ["latitude"],
-        });
-    }
-
-    if (
-        data.independentPracticeEnabled &&
-        !data.offlineConsultationEnabled &&
-        !data.onlineConsultationEnabled
-    ) {
-        ctx.addIssue({
-            code: "custom",
-            message: "At least one consultation mode must be enabled",
-            path: ["offlineConsultationEnabled"],
-        });
-    }
-}).transform((data) => {
-    if (!data.independentPracticeEnabled) {
-        const {
-            clinicAddress,
-            latitude,
-            longitude,
-            offlineConsultationEnabled,
-            onlineConsultationEnabled,
-            ...rest
-        } = data;
-
-        return rest;
-    }
-
-    return data;
 });
+
+export const createDoctorProfile = doctorProfileBase
+    .superRefine((data, ctx) => {
+        if (data.independentPracticeEnabled && !data.clinicAddress?.trim()) {
+            ctx.addIssue({
+                code: "custom",
+                message: "Clinic address is required for independent practice",
+                path: ["clinicAddress"],
+            });
+        }
+
+        if ((data.latitude == null) !== (data.longitude == null)) {
+            ctx.addIssue({
+                code: "custom",
+                message: "Latitude and longitude must be provided together",
+                path: ["latitude"],
+            });
+        }
+
+        if (
+            data.independentPracticeEnabled &&
+            !data.offlineConsultationEnabled &&
+            !data.onlineConsultationEnabled
+        ) {
+            ctx.addIssue({
+                code: "custom",
+                message: "At least one consultation mode must be enabled",
+                path: ["offlineConsultationEnabled"],
+            });
+        }
+    })
+    .transform((data) => {
+        if (!data.independentPracticeEnabled) {
+            const {
+                clinicAddress,
+                latitude,
+                longitude,
+                offlineConsultationEnabled,
+                onlineConsultationEnabled,
+                ...rest
+            } = data;
+
+            return rest;
+        }
+
+        return data;
+    });
 
 export type createDoctorProfileBody =
     z.input<typeof createDoctorProfile>;
@@ -104,6 +106,51 @@ export const createDoctorProfileResponse = z.object({
 });
 
 export const getDoctorProfileResponse = z.object({
+    success: z.boolean(),
+    message: z.string()
+});
+
+export const updateDoctorProfile = doctorProfileBase
+    .partial()
+    .refine(
+        (data) => Object.keys(data).length > 0,
+        "At least one field is required for update"
+    )
+    .superRefine((data, ctx) => {
+        if (data.independentPracticeEnabled === true) {
+            if (!data.clinicAddress?.trim()) {
+                ctx.addIssue({
+                    code: "custom",
+                    message: "Clinic address is required",
+                    path: ["clinicAddress"],
+                });
+            }
+
+            if ((data.latitude == null) !== (data.longitude == null)) {
+                ctx.addIssue({
+                    code: "custom",
+                    message: "Latitude and longitude must be provided together",
+                    path: ["latitude"],
+                });
+            }
+
+            if (
+                !data.offlineConsultationEnabled &&
+                !data.onlineConsultationEnabled
+            ) {
+                ctx.addIssue({
+                    code: "custom",
+                    message: "At least one consultation mode must be enabled",
+                    path: ["offlineConsultationEnabled"],
+                });
+            }
+        }
+    });
+
+export type udpateDoctorProfileBody =
+    z.input<typeof updateDoctorProfile>;
+
+export const updateDoctorProfileResponse = z.object({
     success: z.boolean(),
     message: z.string()
 });

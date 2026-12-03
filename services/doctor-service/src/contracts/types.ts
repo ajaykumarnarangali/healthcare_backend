@@ -1,5 +1,5 @@
 import type { Request as ExpressRequest } from "express";
-import type { createDoctorProfileBody } from "./schema.js";
+import type { createDoctorProfileBody, udpateDoctorProfileBody } from "./schema.js";
 
 type AuthenticatedUser = {
     userId: string;
@@ -23,6 +23,13 @@ type AppRequest<
 export type createDoctorProfileRequest = AppRequest<
     undefined,
     createDoctorProfileBody,
+    undefined,
+    undefined
+>;
+
+export type updateDoctorProfileRequest = AppRequest<
+    undefined,
+    udpateDoctorProfileBody,
     undefined,
     undefined
 >;
