@@ -29,5 +29,13 @@ export const doctorRoutes = s.router(doctorContract, {
             // rateLimiter(rateLimitConfig.getDoctorProfile)
         ],
         handler: async (r) => callController(doctorController.getDoctorProfile)(r),
+    },
+    updateDoctorProfile: {
+        middleware: [
+            authenticate,
+            authorize("DOCTOR"),
+            // rateLimiter(rateLimitConfig.updateDoctorProfile)
+        ],
+        handler: async (r) => callController(doctorController.udpateDoctorProfile)(r),
     }
 });

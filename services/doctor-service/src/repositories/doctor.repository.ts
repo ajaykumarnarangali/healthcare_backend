@@ -1,5 +1,10 @@
-import type { createDoctorProfileBody } from "../contracts/schema.js";
 import { getPool } from "../loaders/postgresLoader.js";
+import type {
+    createDoctorProfileBody,
+    udpateDoctorProfileBody
+} from "../contracts/schema.js";
+import { APIError } from "../error/APIError.js";
+import { STATUS_CODES } from "../constants/statusCodes.js";
 
 
 export async function getDoctorProfile(userId: string) {
@@ -137,9 +142,13 @@ export async function createProfile(
             clinicInfo
         }
     } catch (error) {
-        await client.query("ROLLBACK");
-        throw error;
+        try {
+            await client.query("ROLLBACK");
+        } catch (rollbackError) {
+            console.error("Transaction rollback failed:", rollbackError);
+        }
 
+        throw error;
     } finally {
         await client.release();
     }
@@ -205,4 +214,202 @@ export async function getFullDoctorProfile(userId: string) {
             onlineConsultationEnabled: row.onlineConsultationEnabled,
         } : null,
     };
+}
+
+
+type ProfessionalUpdateData = Omit<
+    udpateDoctorProfileBody,
+    | "clinicAddress"
+    | "latitude"
+    | "longitude"
+    | "onlineConsultationEnabled"
+    | "offlineConsultationEnabled"
+>;
+
+type ClinicUpdateData = Pick<
+    udpateDoctorProfileBody,
+    | "clinicAddress"
+    | "latitude"
+    | "longitude"
+    | "onlineConsultationEnabled"
+    | "offlineConsultationEnabled"
+>;
+export async function updateDoctorProfile(
+    userId: string,
+    pinfoId: string,
+    professionalData: ProfessionalUpdateData | null,
+    clinicData: ClinicUpdateData | null
+) {
+
+    const pool = getPool();
+    const client = await pool.connect();
+
+    let professionalInfo = null;
+    let clinicInfo = null;
+
+    try {
+        await client.query("BEGIN");
+
+        const pInfoQuery = `
+            UPDATE doctor_professional_info
+            SET
+                specialization = COALESCE($1, specialization),
+                qualification = COALESCE($2, qualification),
+                experience_years = COALESCE($3, experience_years),
+                license_number = COALESCE($4, license_number),
+                independent_practice_enabled = COALESCE($5, independent_practice_enabled),
+                bio = COALESCE($6, bio)
+            WHERE user_id = $7
+            RETURNING
+                id,
+                experience_years AS "experienceYears",
+                specialization,
+                qualification,
+                bio,
+                license_number AS "licenseNumber",
+                independent_practice_enabled AS "independentPracticeEnabled";
+        `;
+
+        const pInfoValues = [
+            professionalData?.specialization ?? null,
+            professionalData?.qualification ?? null,
+            professionalData?.experienceYears ?? null,
+            professionalData?.licenseNumber ?? null,
+            professionalData?.independentPracticeEnabled ?? null,
+            professionalData?.bio ?? null,
+            userId
+        ]
+
+        const cInfoSelectQuery = `
+            SELECT
+                id,
+                address AS "clinicAddress",
+                latitude,
+                longitude,
+                online_consultation_enabled AS "onlineConsultationEnabled",
+                offline_consultation_enabled AS "offlineConsultationEnabled"
+            FROM doctor_clinic_details
+            WHERE doctor_professional_info_id = $1;
+        `;
+
+        const cInfoSelectValues = [pinfoId];
+
+        const cInfoInsertQuery = `
+            INSERT INTO doctor_clinic_details (
+                doctor_professional_info_id,
+                address,
+                latitude,
+                longitude,
+                online_consultation_enabled,
+                offline_consultation_enabled
+            )
+            VALUES ($1, $2, $3, $4, $5, $6)
+            RETURNING
+                id,
+                address AS "clinicAddress",
+                latitude,
+                longitude,
+                online_consultation_enabled AS "onlineConsultationEnabled",
+                offline_consultation_enabled AS "offlineConsultationEnabled";
+        `;
+
+        const cInfoInsertValues = [
+            pinfoId,
+            clinicData?.clinicAddress,
+            clinicData?.latitude ?? null,
+            clinicData?.longitude ?? null,
+            clinicData?.onlineConsultationEnabled ?? null,
+            clinicData?.offlineConsultationEnabled ?? null
+        ];
+
+        const cInfoUpdateQuery = `
+            UPDATE doctor_clinic_details
+            SET
+                address = COALESCE($1, address),
+                latitude = COALESCE($2, latitude),
+                longitude = COALESCE($3, longitude),
+                online_consultation_enabled = COALESCE($4, online_consultation_enabled),
+                offline_consultation_enabled = COALESCE($5, offline_consultation_enabled),
+                updated_at = NOW()
+            WHERE doctor_professional_info_id = $6
+            RETURNING
+                id,
+                address AS "clinicAddress",
+                latitude,
+                longitude,
+                online_consultation_enabled AS "onlineConsultationEnabled",
+                offline_consultation_enabled AS "offlineConsultationEnabled";
+        `;
+
+        const cInfoUpdateValues = [
+            clinicData?.clinicAddress ?? null,
+            clinicData?.latitude ?? null,
+            clinicData?.longitude ?? null,
+            clinicData?.onlineConsultationEnabled ?? null,
+            clinicData?.offlineConsultationEnabled ?? null,
+            pinfoId
+        ];
+
+        const cRemoveQuery = `
+            DELETE FROM doctor_clinic_details
+            WHERE doctor_professional_info_id = $1
+        `;
+        const cRemoveValue = [pinfoId];
+
+        const clinicInfoData = await client.query(cInfoSelectQuery, cInfoSelectValues);
+        clinicInfo = clinicInfoData.rows[0] ?? null;
+
+        if (professionalData) {
+            const data = await client.query(pInfoQuery, pInfoValues);
+            professionalInfo = data.rows[0] ?? null;
+        }
+
+        if (professionalData?.independentPracticeEnabled === false && clinicInfo) {
+            await client.query(cRemoveQuery, cRemoveValue);
+            clinicInfo = null;
+        }
+
+        if (clinicData) {
+            if (clinicInfo) {
+                const onlineEnabled =
+                    clinicData?.onlineConsultationEnabled ??
+                    clinicInfo.onlineConsultationEnabled;
+
+                const offlineEnabled =
+                    clinicData?.offlineConsultationEnabled ??
+                    clinicInfo.offlineConsultationEnabled;
+
+                if (!onlineEnabled && !offlineEnabled) {
+                    throw new APIError(
+                        STATUS_CODES.BAD_REQUEST,
+                        "At least one consultation mode must be enabled"
+                    );
+                }
+                const data = await client.query(cInfoUpdateQuery, cInfoUpdateValues);
+                clinicInfo = data.rows[0] ?? null;
+            } else {
+                const data = await client.query(
+                    cInfoInsertQuery,
+                    cInfoInsertValues
+                );
+                clinicInfo = data.rows[0] ?? null;
+            }
+        }
+
+        await client.query("COMMIT");
+        return {
+            professionalInfo,
+            clinicInfo
+        }
+    } catch (error) {
+        try {
+            await client.query("ROLLBACK");
+        } catch (rollbackError) {
+            console.error("Transaction rollback failed:", rollbackError);
+        }
+
+        throw error;
+    } finally {
+        await client.release();
+    }
 }

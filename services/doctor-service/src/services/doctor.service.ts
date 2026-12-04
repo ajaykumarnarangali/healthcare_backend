@@ -158,11 +158,117 @@ export async function updateDoctorProfile(data: udpateDoctorProfileBody, userId:
     const existingProfile =
         await doctorRepository.getDoctorProfile(userId);
 
-    if (existingProfile) {
+    if (!existingProfile) {
         throw new APIError(
-            STATUS_CODES.CONFLICT,
+            STATUS_CODES.NOT_FOUND,
             "Doctor profile doesn't exists"
         );
-    } 
+    }
 
+    if (data?.licenseNumber !== undefined) {
+        try {
+            const verification = await userService.VerifyDoctorLicense(
+                userId,
+                data.licenseNumber
+            );
+
+            if (!verification.is_verified) {
+                throw new APIError(
+                    STATUS_CODES.FORBIDDEN,
+                    "Doctor license verification failed"
+                );
+            }
+        } catch (error) {
+            const message =
+                error instanceof Error
+                    ? error.message
+                    : "Doctor license verification failed";
+
+            throw new APIError(
+                STATUS_CODES.FORBIDDEN,
+                message
+            );
+        }
+    }
+
+    const {
+        clinicAddress,
+        latitude,
+        longitude,
+        offlineConsultationEnabled,
+        onlineConsultationEnabled,
+        ...professionalInfoBody
+    } = data;
+
+    const clinicInfoBody = {
+        ...(clinicAddress !== undefined && { clinicAddress }),
+        ...(latitude !== undefined && { latitude }),
+        ...(longitude !== undefined && { longitude }),
+        ...(offlineConsultationEnabled !== undefined && { offlineConsultationEnabled }),
+        ...(onlineConsultationEnabled !== undefined && { onlineConsultationEnabled }),
+    };
+
+    let clinicInfoData =
+        Object.keys(clinicInfoBody).length > 0 ? clinicInfoBody : null;
+    const professionalInfoData =
+        Object.keys(professionalInfoBody).length > 0 ? professionalInfoBody : null;
+
+    const independentPracticeEnabled =
+        professionalInfoData?.independentPracticeEnabled ??
+        existingProfile?.independentPracticeEnabled;
+
+    if (!independentPracticeEnabled) {
+        clinicInfoData = null;
+    }
+
+    if (!professionalInfoData && !clinicInfoData) {
+        throw new APIError(
+            STATUS_CODES.BAD_REQUEST,
+            "At least one field must be provided for update",
+        );
+    }
+
+    const {
+        professionalInfo,
+        clinicInfo
+    } = await doctorRepository.updateDoctorProfile(userId, existingProfile.id, professionalInfoData, clinicInfoData);
+
+    const redisClient = getRedisClient();
+    const redisKey = REDIS_KEYS.doctorProfile(userId);
+    try {
+        await retry(async () => {
+            const cachedData = await redisClient.get(redisKey);
+
+            const existingData = cachedData
+                ? JSON.parse(cachedData)
+                : {
+                    professionalInfo: null,
+                    clinicInfo: null
+                };
+
+            const updatedData = {
+                professionalInfo:
+                    professionalInfo ??
+                    existingProfile  ??
+                    existingData.professionalInfo,
+
+                clinicInfo
+            };
+
+            await redisClient.set(
+                redisKey,
+                JSON.stringify(updatedData),
+                { EX: 1800 }
+            );
+        }, 3, 2000, "Cache update doctor profile in Redis");
+
+    } catch (error) {
+        console.error("Failed to cache doctor profile", error);
+    }
+
+    return {
+        professionalInfo:
+            professionalInfo ?? existingProfile,
+        clinicInfo
+    }
 }

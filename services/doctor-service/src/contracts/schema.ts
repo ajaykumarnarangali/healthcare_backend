@@ -126,14 +126,6 @@ export const updateDoctorProfile = doctorProfileBase
                 });
             }
 
-            if ((data.latitude == null) !== (data.longitude == null)) {
-                ctx.addIssue({
-                    code: "custom",
-                    message: "Latitude and longitude must be provided together",
-                    path: ["latitude"],
-                });
-            }
-
             if (
                 !data.offlineConsultationEnabled &&
                 !data.onlineConsultationEnabled
@@ -144,6 +136,23 @@ export const updateDoctorProfile = doctorProfileBase
                     path: ["offlineConsultationEnabled"],
                 });
             }
+        }
+        if ((data.latitude == null) !== (data.longitude == null)) {
+            ctx.addIssue({
+                code: "custom",
+                message: "Latitude and longitude must be provided together",
+                path: ["latitude"],
+            });
+        }
+        if (
+            data.offlineConsultationEnabled === false &&
+            data.onlineConsultationEnabled === false
+        ) {
+            ctx.addIssue({
+                code: "custom",
+                message: "At least one consultation mode must be enabled",
+                path: ["onlineConsultationEnabled"],
+            });
         }
     });
 
