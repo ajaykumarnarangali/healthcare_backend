@@ -1,3 +1,45 @@
+import dotenv from "dotenv";
+import { Client } from "pg";
+
+dotenv.config({
+    path: "../scripts.env"
+});
+
+
+
+export const doctorLicenses = [
+    { licenseNumber: "KL-MCI-2024-10001", email: "arjun.nair@example.com" },
+    { licenseNumber: "KL-MCI-2024-10002", email: "ananya.menon@example.com" },
+    { licenseNumber: "KL-MCI-2024-10003", email: "rahul.krishnan@example.com" },
+    { licenseNumber: "KL-MCI-2024-10004", email: "meera.pillai@example.com" },
+    { licenseNumber: "KL-MCI-2024-10005", email: "vishnu.kumar@example.com" },
+    { licenseNumber: "KL-MCI-2024-10006", email: "lakshmi.ravi@example.com" },
+    { licenseNumber: "KL-MCI-2024-10007", email: "sanjay.varma@example.com" },
+    { licenseNumber: "KL-MCI-2024-10008", email: "divya.krish@example.com" },
+    { licenseNumber: "KL-MCI-2024-10009", email: "nithin.joseph@example.com" },
+    { licenseNumber: "KL-MCI-2024-10010", email: "fathima.ali@example.com" },
+    { licenseNumber: "KL-MCI-2024-10011", email: "abin.thomas@example.com" },
+    { licenseNumber: "KL-MCI-2024-10012", email: "sreelakshmi.nair@example.com" },
+    { licenseNumber: "KL-MCI-2024-10013", email: "mohammed.shan@example.com" },
+    { licenseNumber: "KL-MCI-2024-10014", email: "neha.menon@example.com" },
+    { licenseNumber: "KL-MCI-2024-10015", email: "akhil.suresh@example.com" },
+    { licenseNumber: "KL-MCI-2024-10016", email: "parvathy.krishnan@example.com" },
+    { licenseNumber: "KL-MCI-2024-10017", email: "rohit.pillai@example.com" },
+    { licenseNumber: "KL-MCI-2024-10018", email: "sneha.ravi@example.com" },
+    { licenseNumber: "KL-MCI-2024-10019", email: "amal.varghese@example.com" },
+    { licenseNumber: "KL-MCI-2024-10020", email: "keerthi.krish@example.com" },
+    { licenseNumber: "KL-MCI-2024-10021", email: "roshan.nair@example.com" },
+    { licenseNumber: "KL-MCI-2024-10022", email: "arya.menon@example.com" },
+    { licenseNumber: "KL-MCI-2024-10023", email: "gokul.krishnan@example.com" },
+    { licenseNumber: "KL-MCI-2024-10024", email: "athira.pillai@example.com" },
+    { licenseNumber: "KL-MCI-2024-10025", email: "vivek.kumar@example.com" },
+    { licenseNumber: "KL-MCI-2024-10026", email: "sandra.joseph@example.com" },
+    { licenseNumber: "KL-MCI-2024-10027", email: "naveen.thomas@example.com" },
+    { licenseNumber: "KL-MCI-2024-10028", email: "amalya.ali@example.com" },
+    { licenseNumber: "KL-MCI-2024-10029", email: "sachin.varma@example.com" },
+    { licenseNumber: "KL-MCI-2024-10030", email: "roshan.rahman@example.com" },
+];
+
 export const doctorProfessionalInfo = [
     {
         email: "arjun.nair@example.com",
@@ -453,3 +495,225 @@ export const doctorClinicDetails = [
         onlineConsultationFee: 700,
     },
 ];
+
+async function fetchLicencedDoctors() {
+
+    const client = new Client({
+        connectionString: process.env.DATABASE_AUTH_URL_SCRIPT,
+    });
+    try {
+        await client.connect();
+        console.log("auth db connected sucessfully");
+
+        const emails = doctorLicenses.map((doctor) => doctor.email);
+
+        const query = `
+            SELECT id, email
+            FROM users
+            WHERE email = ANY($1)
+            AND role = 'DOCTOR'
+        `;
+
+        const result = await client.query(query, [
+            emails
+        ]);
+
+        const users = result.rows;
+        const doctorLicenseData = doctorLicenses.flatMap((license) => {
+            const user = users.find(
+                (user) => user.email === license.email
+            );
+
+            if (!user) return [];
+
+            return [{
+                userId: user.id,
+                email: user.email,
+                licenseNumber: license.licenseNumber,
+            }];
+        });
+
+        console.log(
+            `Doctor user information fetched successfully: ${users.length} records found.`
+        );
+        return doctorLicenseData
+    } catch (error) {
+        throw error;
+    } finally {
+        await client.end();
+    }
+}
+
+async function addDoctorProfessionalInfo() {
+    const client = new Client({
+        connectionString: process.env.DATABASE_DOCTOR_URL_SCRIPT,
+    });
+    try {
+        await client.connect();
+        console.log("doctor db connected sucessfully");
+
+        const doctorData = await fetchLicencedDoctors();
+        const professionalInfoData = doctorProfessionalInfo.flatMap((doctor) => {
+            const dData = doctorData.find(
+                (item) => item.email === doctor.email
+            );
+
+            if (!dData) return [];
+
+            return [{
+                user_id: dData.userId,
+                license_number: dData.licenseNumber,
+                license_verified: doctor.licenseVerified,
+                specialization: doctor.specialization,
+                qualification: doctor.qualification,
+                experience_years: doctor.experienceYears,
+                bio: doctor.bio,
+                independent_practice_enabled: doctor.independentPracticeEnabled,
+            }];
+        });
+
+        const query = `
+            INSERT INTO doctor_professional_info (
+                user_id,
+                license_number,
+                license_verified,
+                specialization,
+                qualification,
+                experience_years,
+                bio,
+                independent_practice_enabled
+            )
+            VALUES ${professionalInfoData.map((_, i) => {
+            const offset = i * 8;
+            return `(
+                    $${offset + 1},
+                    $${offset + 2},
+                    $${offset + 3},
+                    $${offset + 4},
+                    $${offset + 5},
+                    $${offset + 6},
+                    $${offset + 7},
+                    $${offset + 8}
+                )`;
+        }).join(",")}
+            RETURNING id, user_id
+        `;
+
+        const values = professionalInfoData.flatMap((doctor) => [
+            doctor.user_id,
+            doctor.license_number,
+            doctor.license_verified,
+            doctor.specialization,
+            doctor.qualification,
+            doctor.experience_years,
+            doctor.bio,
+            doctor.independent_practice_enabled,
+        ]);
+
+        const result = await client.query(query, values);
+
+        const insertedDoctors = result.rows;
+
+        const doctorProfessionalInfoData = insertedDoctors.flatMap((doctor) => {
+            const user = doctorData.find(
+                (item) => item.userId === doctor.user_id
+            );
+
+            if (!user) return [];
+
+            return [{
+                doctor_professional_info_id: doctor.id,
+                email: user.email,
+            }];
+        });
+
+        console.log(
+            `Doctor professional information added successfully: ${insertedDoctors.length} records inserted.`
+        );
+        return doctorProfessionalInfoData;
+    } catch (error) {
+        throw error;
+    } finally {
+        await client.end();
+    }
+}
+
+async function addDoctorClinicalInfo() {
+    const client = new Client({
+        connectionString: process.env.DATABASE_DOCTOR_URL_SCRIPT,
+    });
+    try {
+        await client.connect();
+        console.log("doctor db connected sucessfully");
+
+        const professionalInfoData = await addDoctorProfessionalInfo();
+
+        const clinicData = doctorClinicDetails.flatMap((clinic) => {
+            const doctor = professionalInfoData.find(
+                (item) => item.email === clinic.email
+            );
+
+            if (!doctor) return [];
+
+            return [{
+                doctor_professional_info_id: doctor.doctor_professional_info_id,
+                address: clinic.address,
+                latitude: clinic.latitude,
+                longitude: clinic.longitude,
+                offline_consultation_enabled: clinic.offlineConsultationEnabled,
+                online_consultation_enabled: clinic.onlineConsultationEnabled,
+                offline_consultation_fee: clinic.offlineConsultationFee,
+                online_consultation_fee: clinic.onlineConsultationFee,
+            }];
+        });
+
+        const query = `
+            INSERT INTO doctor_clinic_details (
+                doctor_professional_info_id,
+                address,
+                latitude,
+                longitude,
+                offline_consultation_enabled,
+                online_consultation_enabled,
+                offline_consultation_fee,
+                online_consultation_fee
+            )
+            VALUES ${clinicData.map((_, i) => {
+            const offset = i * 8;
+
+            return `(
+                    $${offset + 1},
+                    $${offset + 2},
+                    $${offset + 3},
+                    $${offset + 4},
+                    $${offset + 5},
+                    $${offset + 6},
+                    $${offset + 7},
+                    $${offset + 8}
+                )`;
+        }).join(",")}
+            RETURNING id, doctor_professional_info_id
+        `;
+
+        const values = clinicData.flatMap((clinic) => [
+            clinic.doctor_professional_info_id,
+            clinic.address,
+            clinic.latitude,
+            clinic.longitude,
+            clinic.offline_consultation_enabled,
+            clinic.online_consultation_enabled,
+            clinic.offline_consultation_fee,
+            clinic.online_consultation_fee,
+        ]);
+
+        const result = await client.query(query, values);
+
+        console.log("Inserted clinic records:", result.rows.length);
+    } catch (error) {
+        throw error;
+    } finally {
+        await client.end();
+    }
+}
+
+addDoctorClinicalInfo()
