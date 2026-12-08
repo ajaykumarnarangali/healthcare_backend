@@ -127,8 +127,8 @@ export const updateDoctorProfile = doctorProfileBase
             }
 
             if (
-                !data.offlineConsultationEnabled &&
-                !data.onlineConsultationEnabled
+                data.offlineConsultationEnabled !== true &&
+                data.onlineConsultationEnabled !== true
             ) {
                 ctx.addIssue({
                     code: "custom",

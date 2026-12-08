@@ -318,8 +318,8 @@ export async function updateDoctorProfile(
             clinicData?.clinicAddress,
             clinicData?.latitude ?? null,
             clinicData?.longitude ?? null,
-            clinicData?.onlineConsultationEnabled ?? null,
-            clinicData?.offlineConsultationEnabled ?? null
+            clinicData?.onlineConsultationEnabled ?? false,
+            clinicData?.offlineConsultationEnabled ?? false
         ];
 
         const cInfoUpdateQuery = `
@@ -357,7 +357,16 @@ export async function updateDoctorProfile(
         const cRemoveValue = [pinfoId];
 
         const clinicInfoData = await client.query(cInfoSelectQuery, cInfoSelectValues);
-        clinicInfo = clinicInfoData.rows[0] ?? null;
+        const row = clinicInfoData.rows[0];
+        clinicInfo = row
+            ? {
+                clinicAddress: row.clinicAddress,
+                latitude: row.latitude !== null ? Number(row.latitude) : null,
+                longitude: row.longitude !== null ? Number(row.longitude) : null,
+                offlineConsultationEnabled: row.offlineConsultationEnabled,
+                onlineConsultationEnabled: row.onlineConsultationEnabled,
+            }
+            : null;
 
         if (professionalData) {
             const data = await client.query(pInfoQuery, pInfoValues);
@@ -386,13 +395,31 @@ export async function updateDoctorProfile(
                     );
                 }
                 const data = await client.query(cInfoUpdateQuery, cInfoUpdateValues);
-                clinicInfo = data.rows[0] ?? null;
+                const row = data.rows[0];
+                clinicInfo = row
+                    ? {
+                        clinicAddress: row.clinicAddress,
+                        latitude: row.latitude !== null ? Number(row.latitude) : null,
+                        longitude: row.longitude !== null ? Number(row.longitude) : null,
+                        offlineConsultationEnabled: row.offlineConsultationEnabled,
+                        onlineConsultationEnabled: row.onlineConsultationEnabled,
+                    }
+                    : null;
             } else {
                 const data = await client.query(
                     cInfoInsertQuery,
                     cInfoInsertValues
                 );
-                clinicInfo = data.rows[0] ?? null;
+                const row = data.rows[0];
+                clinicInfo = row
+                    ? {
+                        clinicAddress: row.clinicAddress,
+                        latitude: row.latitude !== null ? Number(row.latitude) : null,
+                        longitude: row.longitude !== null ? Number(row.longitude) : null,
+                        offlineConsultationEnabled: row.offlineConsultationEnabled,
+                        onlineConsultationEnabled: row.onlineConsultationEnabled,
+                    }
+                    : null;
             }
         }
 
