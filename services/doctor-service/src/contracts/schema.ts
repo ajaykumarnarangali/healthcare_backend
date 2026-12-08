@@ -48,6 +48,14 @@ export const doctorProfileBase = z.object({
 
     offlineConsultationEnabled: z.boolean().optional(),
     onlineConsultationEnabled: z.boolean().optional(),
+
+    offlineConsultationFee: z.number()
+        .min(0, "Offline consultation fee cannot be negative")
+        .optional(),
+
+    onlineConsultationFee: z.number()
+        .min(0, "Online consultation fee cannot be negative")
+        .optional(),
 });
 
 export const createDoctorProfile = doctorProfileBase
@@ -68,16 +76,30 @@ export const createDoctorProfile = doctorProfileBase
             });
         }
 
-        if (
-            data.independentPracticeEnabled &&
-            !data.offlineConsultationEnabled &&
-            !data.onlineConsultationEnabled
-        ) {
-            ctx.addIssue({
-                code: "custom",
-                message: "At least one consultation mode must be enabled",
-                path: ["offlineConsultationEnabled"],
-            });
+        if (data.independentPracticeEnabled) {
+            if (!data.offlineConsultationEnabled && !data.onlineConsultationEnabled) {
+                ctx.addIssue({
+                    code: "custom",
+                    message: "At least one consultation mode must be enabled",
+                    path: ["offlineConsultationEnabled"],
+                });
+            }
+
+            if (data.onlineConsultationEnabled && data.onlineConsultationFee == null) {
+                ctx.addIssue({
+                    code: "custom",
+                    message: "Online consultation fee is required",
+                    path: ["onlineConsultationFee"],
+                });
+            }
+
+            if (data.offlineConsultationEnabled && data.offlineConsultationFee == null) {
+                ctx.addIssue({
+                    code: "custom",
+                    message: "Offline consultation fee is required",
+                    path: ["offlineConsultationFee"],
+                });
+            }
         }
     })
     .transform((data) => {
@@ -88,6 +110,8 @@ export const createDoctorProfile = doctorProfileBase
                 longitude,
                 offlineConsultationEnabled,
                 onlineConsultationEnabled,
+                offlineConsultationFee,
+                onlineConsultationFee,
                 ...rest
             } = data;
 
@@ -144,6 +168,25 @@ export const updateDoctorProfile = doctorProfileBase
                 path: ["latitude"],
             });
         }
+
+        if (data.offlineConsultationEnabled === true &&
+            typeof data.offlineConsultationFee !== "number") {
+            ctx.addIssue({
+                code: "custom",
+                message: "Offline consultation fee is required",
+                path: ["offlineConsultationFee"],
+            });
+        }
+
+        if (data.onlineConsultationEnabled === true &&
+            typeof data.onlineConsultationFee !== "number") {
+            ctx.addIssue({
+                code: "custom",
+                message: "Online consultation fee is required",
+                path: ["onlineConsultationFee"],
+            });
+        }
+
         if (
             data.offlineConsultationEnabled === false &&
             data.onlineConsultationEnabled === false
@@ -154,7 +197,7 @@ export const updateDoctorProfile = doctorProfileBase
                 path: ["onlineConsultationEnabled"],
             });
         }
-    });
+    })
 
 export type udpateDoctorProfileBody =
     z.input<typeof updateDoctorProfile>;

@@ -54,6 +54,8 @@ export async function createDoctorProfile(data: createDoctorProfileBody, userId:
             longitude,
             onlineConsultationEnabled,
             offlineConsultationEnabled,
+            onlineConsultationFee,
+            offlineConsultationFee,
             ...professionalInfo
         } = data;
 
@@ -64,8 +66,11 @@ export async function createDoctorProfile(data: createDoctorProfileBody, userId:
             latitude,
             longitude,
             onlineConsultationEnabled,
-            offlineConsultationEnabled
+            offlineConsultationEnabled,
+            onlineConsultationFee,
+            offlineConsultationFee,
         };
+
     } else {
         professionalData = data;
         clinicData = null;
@@ -197,6 +202,8 @@ export async function updateDoctorProfile(data: udpateDoctorProfileBody, userId:
         longitude,
         offlineConsultationEnabled,
         onlineConsultationEnabled,
+        offlineConsultationFee,
+        onlineConsultationFee,
         ...professionalInfoBody
     } = data;
 
@@ -206,6 +213,8 @@ export async function updateDoctorProfile(data: udpateDoctorProfileBody, userId:
         ...(longitude !== undefined && { longitude }),
         ...(offlineConsultationEnabled !== undefined && { offlineConsultationEnabled }),
         ...(onlineConsultationEnabled !== undefined && { onlineConsultationEnabled }),
+        ...(offlineConsultationFee !== undefined && { offlineConsultationFee }),
+        ...(onlineConsultationFee !== undefined && { onlineConsultationFee }),
     };
 
     let clinicInfoData =
@@ -249,7 +258,7 @@ export async function updateDoctorProfile(data: udpateDoctorProfileBody, userId:
             const updatedData = {
                 professionalInfo:
                     professionalInfo ??
-                    existingProfile  ??
+                    existingProfile ??
                     existingData.professionalInfo,
 
                 clinicInfo

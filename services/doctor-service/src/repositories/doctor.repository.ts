@@ -36,6 +36,8 @@ type ProfessionalData = Omit<
     | "longitude"
     | "onlineConsultationEnabled"
     | "offlineConsultationEnabled"
+    | "onlineConsultationFee"
+    | "offlineConsultationFee"
 >;
 
 type ClinicData = Pick<
@@ -45,6 +47,8 @@ type ClinicData = Pick<
     | "longitude"
     | "onlineConsultationEnabled"
     | "offlineConsultationEnabled"
+    | "onlineConsultationFee"
+    | "offlineConsultationFee"
 >;
 
 export async function createProfile(
@@ -105,23 +109,30 @@ export async function createProfile(
                     latitude,
                     longitude,
                     offline_consultation_enabled,
-                    online_consultation_enabled
+                    online_consultation_enabled,
+                    offline_consultation_fee,
+                    online_consultation_fee
                 )
-                VALUES ($1, $2, $3, $4, $5, $6)
+                VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
                 RETURNING
                     address AS "clinicAddress",
                     latitude,
                     longitude,
                     offline_consultation_enabled AS "offlineConsultationEnabled",
-                    online_consultation_enabled AS "onlineConsultationEnabled";
+                    online_consultation_enabled AS "onlineConsultationEnabled",
+                    offline_consultation_fee AS "offlineConsultationFee",
+                    online_consultation_fee AS "onlineConsultationFee";
             `;
+
             const values2 = [
                 professionalInfo.id,
                 clinicData.clinicAddress,
                 clinicData.latitude ?? null,
                 clinicData.longitude ?? null,
                 clinicData.offlineConsultationEnabled ?? false,
-                clinicData.onlineConsultationEnabled ?? false
+                clinicData.onlineConsultationEnabled ?? false,
+                clinicData.offlineConsultationFee ?? null,
+                clinicData.onlineConsultationFee ?? null,
             ];
 
             const result = await client.query(query2, values2);
@@ -132,6 +143,12 @@ export async function createProfile(
                     : null,
                 longitude: result.rows[0].longitude !== null
                     ? Number(result.rows[0].longitude)
+                    : null,
+                offlineConsultationFee: result.rows[0].offlineConsultationFee !== null
+                    ? Number(result.rows[0].offlineConsultationFee)
+                    : null,
+                onlineConsultationFee: result.rows[0].onlineConsultationFee !== null
+                    ? Number(result.rows[0].onlineConsultationFee)
                     : null,
             };
         }
@@ -173,7 +190,9 @@ export async function getFullDoctorProfile(userId: string) {
             dcd.latitude,
             dcd.longitude,
             dcd.offline_consultation_enabled AS "offlineConsultationEnabled",
-            dcd.online_consultation_enabled AS "onlineConsultationEnabled"
+            dcd.online_consultation_enabled AS "onlineConsultationEnabled",
+            dcd.offline_consultation_fee AS "offlineConsultationFee",
+            dcd.online_consultation_fee AS "onlineConsultationFee"
 
         FROM doctor_professional_info dpi
         LEFT JOIN doctor_clinic_details dcd
@@ -212,6 +231,12 @@ export async function getFullDoctorProfile(userId: string) {
             longitude: row.longitude !== null ? Number(row.longitude) : null,
             offlineConsultationEnabled: row.offlineConsultationEnabled,
             onlineConsultationEnabled: row.onlineConsultationEnabled,
+            offlineConsultationFee: row.offlineConsultationFee !== null
+                ? Number(row.offlineConsultationFee)
+                : null,
+            onlineConsultationFee: row.onlineConsultationFee !== null
+                ? Number(row.onlineConsultationFee)
+                : null,
         } : null,
     };
 }
@@ -224,8 +249,9 @@ type ProfessionalUpdateData = Omit<
     | "longitude"
     | "onlineConsultationEnabled"
     | "offlineConsultationEnabled"
+    | "onlineConsultationFee"
+    | "offlineConsultationFee"
 >;
-
 type ClinicUpdateData = Pick<
     udpateDoctorProfileBody,
     | "clinicAddress"
@@ -233,7 +259,10 @@ type ClinicUpdateData = Pick<
     | "longitude"
     | "onlineConsultationEnabled"
     | "offlineConsultationEnabled"
+    | "onlineConsultationFee"
+    | "offlineConsultationFee"
 >;
+
 export async function updateDoctorProfile(
     userId: string,
     pinfoId: string,
@@ -287,7 +316,9 @@ export async function updateDoctorProfile(
                 latitude,
                 longitude,
                 online_consultation_enabled AS "onlineConsultationEnabled",
-                offline_consultation_enabled AS "offlineConsultationEnabled"
+                offline_consultation_enabled AS "offlineConsultationEnabled",
+                online_consultation_fee AS "onlineConsultationFee",
+                offline_consultation_fee AS "offlineConsultationFee"
             FROM doctor_clinic_details
             WHERE doctor_professional_info_id = $1;
         `;
@@ -301,16 +332,20 @@ export async function updateDoctorProfile(
                 latitude,
                 longitude,
                 online_consultation_enabled,
-                offline_consultation_enabled
+                offline_consultation_enabled,
+                online_consultation_fee,
+                offline_consultation_fee
             )
-            VALUES ($1, $2, $3, $4, $5, $6)
+            VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
             RETURNING
                 id,
                 address AS "clinicAddress",
                 latitude,
                 longitude,
                 online_consultation_enabled AS "onlineConsultationEnabled",
-                offline_consultation_enabled AS "offlineConsultationEnabled";
+                offline_consultation_enabled AS "offlineConsultationEnabled",
+                online_consultation_fee AS "onlineConsultationFee",
+                offline_consultation_fee AS "offlineConsultationFee";
         `;
 
         const cInfoInsertValues = [
@@ -319,7 +354,9 @@ export async function updateDoctorProfile(
             clinicData?.latitude ?? null,
             clinicData?.longitude ?? null,
             clinicData?.onlineConsultationEnabled ?? false,
-            clinicData?.offlineConsultationEnabled ?? false
+            clinicData?.offlineConsultationEnabled ?? false,
+            clinicData?.onlineConsultationFee ?? null,
+            clinicData?.offlineConsultationFee ?? null
         ];
 
         const cInfoUpdateQuery = `
@@ -330,15 +367,25 @@ export async function updateDoctorProfile(
                 longitude = COALESCE($3, longitude),
                 online_consultation_enabled = COALESCE($4, online_consultation_enabled),
                 offline_consultation_enabled = COALESCE($5, offline_consultation_enabled),
+                online_consultation_fee = CASE
+                    WHEN $4 = FALSE THEN NULL
+                    ELSE COALESCE($6, online_consultation_fee)
+                END,
+                offline_consultation_fee = CASE
+                    WHEN $5 = FALSE THEN NULL
+                    ELSE COALESCE($7, offline_consultation_fee)
+                END,
                 updated_at = NOW()
-            WHERE doctor_professional_info_id = $6
+            WHERE doctor_professional_info_id = $8
             RETURNING
                 id,
                 address AS "clinicAddress",
                 latitude,
                 longitude,
                 online_consultation_enabled AS "onlineConsultationEnabled",
-                offline_consultation_enabled AS "offlineConsultationEnabled";
+                offline_consultation_enabled AS "offlineConsultationEnabled",
+                online_consultation_fee AS "onlineConsultationFee",
+                offline_consultation_fee AS "offlineConsultationFee";
         `;
 
         const cInfoUpdateValues = [
@@ -347,6 +394,8 @@ export async function updateDoctorProfile(
             clinicData?.longitude ?? null,
             clinicData?.onlineConsultationEnabled ?? null,
             clinicData?.offlineConsultationEnabled ?? null,
+            clinicData?.onlineConsultationFee ?? null,
+            clinicData?.offlineConsultationFee ?? null,
             pinfoId
         ];
 
@@ -358,6 +407,7 @@ export async function updateDoctorProfile(
 
         const clinicInfoData = await client.query(cInfoSelectQuery, cInfoSelectValues);
         const row = clinicInfoData.rows[0];
+
         clinicInfo = row
             ? {
                 clinicAddress: row.clinicAddress,
@@ -365,6 +415,12 @@ export async function updateDoctorProfile(
                 longitude: row.longitude !== null ? Number(row.longitude) : null,
                 offlineConsultationEnabled: row.offlineConsultationEnabled,
                 onlineConsultationEnabled: row.onlineConsultationEnabled,
+                offlineConsultationFee: row.offlineConsultationFee !== null
+                    ? Number(row.offlineConsultationFee)
+                    : null,
+                onlineConsultationFee: row.onlineConsultationFee !== null
+                    ? Number(row.onlineConsultationFee)
+                    : null,
             }
             : null;
 
@@ -396,6 +452,7 @@ export async function updateDoctorProfile(
                 }
                 const data = await client.query(cInfoUpdateQuery, cInfoUpdateValues);
                 const row = data.rows[0];
+
                 clinicInfo = row
                     ? {
                         clinicAddress: row.clinicAddress,
@@ -403,6 +460,12 @@ export async function updateDoctorProfile(
                         longitude: row.longitude !== null ? Number(row.longitude) : null,
                         offlineConsultationEnabled: row.offlineConsultationEnabled,
                         onlineConsultationEnabled: row.onlineConsultationEnabled,
+                        offlineConsultationFee: row.offlineConsultationFee !== null
+                            ? Number(row.offlineConsultationFee)
+                            : null,
+                        onlineConsultationFee: row.onlineConsultationFee !== null
+                            ? Number(row.onlineConsultationFee)
+                            : null,
                     }
                     : null;
             } else {
@@ -411,6 +474,7 @@ export async function updateDoctorProfile(
                     cInfoInsertValues
                 );
                 const row = data.rows[0];
+
                 clinicInfo = row
                     ? {
                         clinicAddress: row.clinicAddress,
@@ -418,6 +482,12 @@ export async function updateDoctorProfile(
                         longitude: row.longitude !== null ? Number(row.longitude) : null,
                         offlineConsultationEnabled: row.offlineConsultationEnabled,
                         onlineConsultationEnabled: row.onlineConsultationEnabled,
+                        offlineConsultationFee: row.offlineConsultationFee !== null
+                            ? Number(row.offlineConsultationFee)
+                            : null,
+                        onlineConsultationFee: row.onlineConsultationFee !== null
+                            ? Number(row.onlineConsultationFee)
+                            : null,
                     }
                     : null;
             }

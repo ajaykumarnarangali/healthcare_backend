@@ -6,36 +6,37 @@ dotenv.config({
     path: "../scripts.env"
 });
 
-const doctorLicenses = [
+
+export const doctorLicenses = [
     { licenseNumber: "KL-MCI-2024-10001", email: "arjun.nair@example.com", issuingAuthority: "Kerala State Medical Council", status: "ACTIVE" },
-    { licenseNumber: "KL-MCI-2024-10002", email: "meera.menon@example.com", issuingAuthority: "Kerala State Medical Council", status: "ACTIVE" },
-    { licenseNumber: "KL-MCI-2024-10003", email: "rahul.varma@example.com", issuingAuthority: "Kerala State Medical Council", status: "ACTIVE" },
-    { licenseNumber: "KL-MCI-2024-10004", email: "anjali.krishnan@example.com", issuingAuthority: "Kerala State Medical Council", status: "ACTIVE" },
-    { licenseNumber: "KL-MCI-2024-10005", email: "vivek.pillai@example.com", issuingAuthority: "Kerala State Medical Council", status: "ACTIVE" },
-    { licenseNumber: "KL-MCI-2024-10006", email: "neha.nair@example.com", issuingAuthority: "Kerala State Medical Council", status: "ACTIVE" },
-    { licenseNumber: "KL-MCI-2024-10007", email: "rohit.menon@example.com", issuingAuthority: "Kerala State Medical Council", status: "ACTIVE" },
-    { licenseNumber: "KL-MCI-2024-10008", email: "kavya.radhakrishnan@example.com", issuingAuthority: "Kerala State Medical Council", status: "ACTIVE" },
-    { licenseNumber: "KL-MCI-2024-10009", email: "adithya.kumar@example.com", issuingAuthority: "Kerala State Medical Council", status: "ACTIVE" },
-    { licenseNumber: "KL-MCI-2024-10010", email: "diya.thomas@example.com", issuingAuthority: "Kerala State Medical Council", status: "ACTIVE" },
-    { licenseNumber: "KL-MCI-2024-10011", email: "sanjay.nair@example.com", issuingAuthority: "Kerala State Medical Council", status: "ACTIVE" },
-    { licenseNumber: "KL-MCI-2024-10012", email: "lakshmi.menon@example.com", issuingAuthority: "Kerala State Medical Council", status: "ACTIVE" },
-    { licenseNumber: "KL-MCI-2024-10013", email: "faisal.rahman@example.com", issuingAuthority: "Kerala State Medical Council", status: "ACTIVE" },
-    { licenseNumber: "KL-MCI-2024-10014", email: "sneha.pillai@example.com", issuingAuthority: "Kerala State Medical Council", status: "ACTIVE" },
-    { licenseNumber: "KL-MCI-2024-10015", email: "akhil.joseph@example.com", issuingAuthority: "Kerala State Medical Council", status: "ACTIVE" },
-    { licenseNumber: "KL-MCI-2024-10016", email: "divya.krishnan@example.com", issuingAuthority: "Kerala State Medical Council", status: "ACTIVE" },
-    { licenseNumber: "KL-MCI-2024-10017", email: "manu.varghese@example.com", issuingAuthority: "Kerala State Medical Council", status: "ACTIVE" },
-    { licenseNumber: "KL-MCI-2024-10018", email: "pooja.nair@example.com", issuingAuthority: "Kerala State Medical Council", status: "ACTIVE" },
-    { licenseNumber: "KL-MCI-2024-10019", email: "nithin.kumar@example.com", issuingAuthority: "Kerala State Medical Council", status: "ACTIVE" },
-    { licenseNumber: "KL-MCI-2024-10020", email: "amrutha.menon@example.com", issuingAuthority: "Kerala State Medical Council", status: "ACTIVE" },
-    { licenseNumber: "KL-MCI-2024-10021", email: "jithin.thomas@example.com", issuingAuthority: "Kerala State Medical Council", status: "ACTIVE" },
-    { licenseNumber: "KL-MCI-2024-10022", email: "resmi.nair@example.com", issuingAuthority: "Kerala State Medical Council", status: "ACTIVE" },
-    { licenseNumber: "KL-MCI-2024-10023", email: "abin.joseph@example.com", issuingAuthority: "Kerala State Medical Council", status: "ACTIVE" },
-    { licenseNumber: "KL-MCI-2024-10024", email: "gopika.krishnan@example.com", issuingAuthority: "Kerala State Medical Council", status: "ACTIVE" },
-    { licenseNumber: "KL-MCI-2024-10025", email: "sreejith.menon@example.com", issuingAuthority: "Kerala State Medical Council", status: "ACTIVE" },
-    { licenseNumber: "KL-MCI-2024-10026", email: "malavika.nair@example.com", issuingAuthority: "Kerala State Medical Council", status: "ACTIVE" },
-    { licenseNumber: "KL-MCI-2024-10027", email: "akhila.varma@example.com", issuingAuthority: "Kerala State Medical Council", status: "ACTIVE" },
-    { licenseNumber: "KL-MCI-2024-10028", email: "nikhil.pillai@example.com", issuingAuthority: "Kerala State Medical Council", status: "ACTIVE" },
-    { licenseNumber: "KL-MCI-2024-10029", email: "keerthi.thomas@example.com", issuingAuthority: "Kerala State Medical Council", status: "ACTIVE" },
+    { licenseNumber: "KL-MCI-2024-10002", email: "ananya.menon@example.com", issuingAuthority: "Kerala State Medical Council", status: "ACTIVE" },
+    { licenseNumber: "KL-MCI-2024-10003", email: "rahul.krishnan@example.com", issuingAuthority: "Kerala State Medical Council", status: "ACTIVE" },
+    { licenseNumber: "KL-MCI-2024-10004", email: "meera.pillai@example.com", issuingAuthority: "Kerala State Medical Council", status: "ACTIVE" },
+    { licenseNumber: "KL-MCI-2024-10005", email: "vishnu.kumar@example.com", issuingAuthority: "Kerala State Medical Council", status: "ACTIVE" },
+    { licenseNumber: "KL-MCI-2024-10006", email: "lakshmi.ravi@example.com", issuingAuthority: "Kerala State Medical Council", status: "ACTIVE" },
+    { licenseNumber: "KL-MCI-2024-10007", email: "sanjay.varma@example.com", issuingAuthority: "Kerala State Medical Council", status: "ACTIVE" },
+    { licenseNumber: "KL-MCI-2024-10008", email: "divya.krish@example.com", issuingAuthority: "Kerala State Medical Council", status: "ACTIVE" },
+    { licenseNumber: "KL-MCI-2024-10009", email: "nithin.joseph@example.com", issuingAuthority: "Kerala State Medical Council", status: "ACTIVE" },
+    { licenseNumber: "KL-MCI-2024-10010", email: "fathima.ali@example.com", issuingAuthority: "Kerala State Medical Council", status: "ACTIVE" },
+    { licenseNumber: "KL-MCI-2024-10011", email: "abin.thomas@example.com", issuingAuthority: "Kerala State Medical Council", status: "ACTIVE" },
+    { licenseNumber: "KL-MCI-2024-10012", email: "sreelakshmi.nair@example.com", issuingAuthority: "Kerala State Medical Council", status: "ACTIVE" },
+    { licenseNumber: "KL-MCI-2024-10013", email: "mohammed.shan@example.com", issuingAuthority: "Kerala State Medical Council", status: "ACTIVE" },
+    { licenseNumber: "KL-MCI-2024-10014", email: "neha.menon@example.com", issuingAuthority: "Kerala State Medical Council", status: "ACTIVE" },
+    { licenseNumber: "KL-MCI-2024-10015", email: "akhil.suresh@example.com", issuingAuthority: "Kerala State Medical Council", status: "ACTIVE" },
+    { licenseNumber: "KL-MCI-2024-10016", email: "parvathy.krishnan@example.com", issuingAuthority: "Kerala State Medical Council", status: "ACTIVE" },
+    { licenseNumber: "KL-MCI-2024-10017", email: "rohit.pillai@example.com", issuingAuthority: "Kerala State Medical Council", status: "ACTIVE" },
+    { licenseNumber: "KL-MCI-2024-10018", email: "sneha.ravi@example.com", issuingAuthority: "Kerala State Medical Council", status: "ACTIVE" },
+    { licenseNumber: "KL-MCI-2024-10019", email: "amal.varghese@example.com", issuingAuthority: "Kerala State Medical Council", status: "ACTIVE" },
+    { licenseNumber: "KL-MCI-2024-10020", email: "keerthi.krish@example.com", issuingAuthority: "Kerala State Medical Council", status: "ACTIVE" },
+    { licenseNumber: "KL-MCI-2024-10021", email: "roshan.nair@example.com", issuingAuthority: "Kerala State Medical Council", status: "ACTIVE" },
+    { licenseNumber: "KL-MCI-2024-10022", email: "arya.menon@example.com", issuingAuthority: "Kerala State Medical Council", status: "ACTIVE" },
+    { licenseNumber: "KL-MCI-2024-10023", email: "gokul.krishnan@example.com", issuingAuthority: "Kerala State Medical Council", status: "ACTIVE" },
+    { licenseNumber: "KL-MCI-2024-10024", email: "athira.pillai@example.com", issuingAuthority: "Kerala State Medical Council", status: "ACTIVE" },
+    { licenseNumber: "KL-MCI-2024-10025", email: "vivek.kumar@example.com", issuingAuthority: "Kerala State Medical Council", status: "ACTIVE" },
+    { licenseNumber: "KL-MCI-2024-10026", email: "sandra.joseph@example.com", issuingAuthority: "Kerala State Medical Council", status: "ACTIVE" },
+    { licenseNumber: "KL-MCI-2024-10027", email: "naveen.thomas@example.com", issuingAuthority: "Kerala State Medical Council", status: "ACTIVE" },
+    { licenseNumber: "KL-MCI-2024-10028", email: "amalya.ali@example.com", issuingAuthority: "Kerala State Medical Council", status: "ACTIVE" },
+    { licenseNumber: "KL-MCI-2024-10029", email: "sachin.varma@example.com", issuingAuthority: "Kerala State Medical Council", status: "ACTIVE" },
     { licenseNumber: "KL-MCI-2024-10030", email: "roshan.rahman@example.com", issuingAuthority: "Kerala State Medical Council", status: "ACTIVE" }
 ];
 
@@ -505,4 +506,4 @@ async function assignHospitalAdminToHospital() {
 // await createUserandProile("PATIENT");
 // await createUserandProile("HOSPITAL_ADMIN");
 
-await assignHospitalAdminToHospital()
+// await assignHospitalAdminToHospital()
