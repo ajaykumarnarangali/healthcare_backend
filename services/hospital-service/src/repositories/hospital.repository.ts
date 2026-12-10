@@ -1,5 +1,10 @@
 import { getPool } from "../loaders/postgresLoader.js";
-import type { GetHospitalsPathParam, GetHospitalsSummaryPathParam, HospitalCreationBody, HospitalUpdaionBody } from "../contracts/hospital/schema.js";
+import type {
+    GetHospitalsPathParam,
+    GetHospitalsSummaryPathParam,
+    HospitalCreationBody,
+    HospitalUpdaionBody
+} from "../contracts/hospital/schema.js";
 
 export async function findHospitalByEmail(email: string) {
     const pool = getPool();
