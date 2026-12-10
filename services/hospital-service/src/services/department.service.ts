@@ -4,7 +4,7 @@ import { logger } from "../utils/logger.js";
 import * as deptRepository from "../repositories/department.repository.js";
 import * as hospitalRepository from "../repositories/hospital.repository.js";
 import { STATUS_CODES, type UserRole, REDIS_KEYS } from "../constants/index.js";
-import type { DeptCreationBody } from "../contracts/department/schema.js";
+import type { DeptCreationBody, DeptUpdationBody } from "../contracts/department/schema.js";
 import { getRedisClient } from "../loaders/redisLoader.js";
 
 export async function createDepartment(userId: string, payLoad: DeptCreationBody) {
@@ -49,6 +49,85 @@ export async function createDepartment(userId: string, payLoad: DeptCreationBody
         deptData = await deptRepository.createDepartment(hospitalId, payLoad);
     } catch (error) {
         logger.error({ error, hospitalId }, "Failed to create department");
+        throw error;
+    }
+
+    const redisClient = getRedisClient();
+    try {
+        await retry(
+            () => redisClient.del(REDIS_KEYS.HOSPITAL_DEPARTMENTS(hospitalId)),
+            3,
+            2000,
+            "Invalidate hospital department cache"
+        );
+    } catch (error) {
+        logger.error({ error, hospitalId }, "Failed to invalidate department cache");
+    }
+
+    return deptData;
+}
+
+export async function updateDepartment(userId: string, deptId: string, payLoad: DeptUpdationBody) {
+    
+    const hospitalId = await deptRepository.getHospitalIdByUserId(userId);
+
+    if (!hospitalId) {
+        throw new APIError(
+            STATUS_CODES.FORBIDDEN,
+            "You are not authorized to manage a hospital"
+        );
+    }
+
+    const hospital = await hospitalRepository.findHospitalById(hospitalId);
+
+    if (!hospital) {
+        throw new APIError(
+            STATUS_CODES.NOT_FOUND,
+            "Hospital not found"
+        );
+    }
+
+    if (hospital.status !== "ACTIVE") {
+        throw new APIError(
+            STATUS_CODES.FORBIDDEN,
+            "Cannot create departments for an inactive hospital"
+        );
+    }
+
+    const isDeptUnderHospital =
+        await deptRepository.findDepartmentByIdAndHospitalId(hospitalId, deptId);
+
+    if (!isDeptUnderHospital) {
+        throw new APIError(
+            STATUS_CODES.NOT_FOUND,
+            "Department not found"
+        );
+    }
+
+    if (payLoad.name) {
+        const isDepartmentExist =
+            await deptRepository.isDepartmentExist({
+                hospitalId,
+                name: payLoad.name,
+                excludeDeptId: deptId
+            });
+
+        if (isDepartmentExist) {
+            throw new APIError(
+                STATUS_CODES.CONFLICT,
+                "Department already exists in this hospital"
+            );
+        }
+    }
+
+    let deptData;
+    try {
+        deptData = await deptRepository.updateDepartment(deptId, hospitalId, payLoad);
+        if (!deptData) {
+            throw new APIError(STATUS_CODES.NOT_FOUND, "Department not found");
+        }
+    } catch (error) {
+        logger.error({ error, hospitalId }, "Failed to update department");
         throw error;
     }
 

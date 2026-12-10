@@ -3,7 +3,8 @@ import { STATUS_CODES, type UserRole } from "../constants/index.js";
 import * as deptService from "../services/department.service.js";
 import
 type {
-    DeptCreationReq
+    DeptCreationReq,
+    DeptUpdationReq
 } from "../contracts/department/types.js";
 
 
@@ -18,6 +19,23 @@ export async function createDepartment(req: DeptCreationReq) {
         body: {
             success: true,
             message: "Department created successfully",
+            data: deptData
+        }
+    };
+}
+
+export async function updateDepartment(req: DeptUpdationReq) {
+    const { userId } = req.user!;
+    const { departmentId } = req.params;
+    const payLoad = req.body;
+
+    const deptData = await deptService.updateDepartment(userId, departmentId, payLoad);
+
+    return {
+        status: STATUS_CODES.CREATED,
+        body: {
+            success: true,
+            message: "Department updated successfully",
             data: deptData
         }
     };

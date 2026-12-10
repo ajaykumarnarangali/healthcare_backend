@@ -12,6 +12,7 @@ CREATE TABLE hospital_departments (
 
     CONSTRAINT check_department_status
         CHECK (status IN ('ACTIVE', 'INACTIVE'))
-    CONSTRAINT unique_department_per_hospital
-        UNIQUE (hospital_id, LOWER(name))
 );
+
+CREATE UNIQUE INDEX unique_department_per_hospital
+ON hospital_departments (hospital_id, LOWER(name));

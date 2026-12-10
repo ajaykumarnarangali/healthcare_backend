@@ -1,6 +1,8 @@
 import type { Request as ExpressRequest } from "express";
 import type {
-    DeptCreationBody
+    DeptCreationBody,
+    DeptUpdationBody,
+    DeptUpdationPathParam
 } from "./schema.js";
 
 type AuthenticatedUser = {
@@ -28,3 +30,10 @@ export type DeptCreationReq = AppRequest<
     undefined,
     Express.Multer.File
 >;
+
+export type DeptUpdationReq = AppRequest<
+    undefined,
+    DeptUpdationBody,
+    DeptUpdationPathParam,
+    Express.Multer.File
+>

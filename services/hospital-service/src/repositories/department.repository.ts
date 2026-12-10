@@ -1,5 +1,5 @@
 import { getPool } from "../loaders/postgresLoader.js";
-import type { DeptCreationBody } from "../contracts/department/schema.js";
+import type { DeptCreationBody, DeptUpdationBody } from "../contracts/department/schema.js";
 
 export async function getHospitalIdByUserId(userId: string) {
     const pool = getPool();
@@ -18,25 +18,31 @@ export async function getHospitalIdByUserId(userId: string) {
 interface DepartmentExistParams {
     hospitalId: string;
     name: string;
+    excludeDeptId?: string;
 }
+
 export async function isDepartmentExist(params: DepartmentExistParams) {
     const pool = getPool();
 
-    const { hospitalId, name } = params;
+    const { hospitalId, name, excludeDeptId } = params;
 
     const query = `
         SELECT 1
         FROM hospital_departments
         WHERE hospital_id = $1
         AND LOWER(name) = LOWER($2)
+        AND ($3::UUID IS NULL OR id != $3)
         LIMIT 1
     `;
 
-    const result = await pool.query(query, [hospitalId, name.trim()]);
+    const result = await pool.query(query, [
+        hospitalId,
+        name.trim(),
+        excludeDeptId ?? null
+    ]);
 
     return result.rowCount! > 0;
 }
-
 
 export async function createDepartment(hospitalId: string, payload: DeptCreationBody) {
 
@@ -50,7 +56,14 @@ export async function createDepartment(hospitalId: string, payload: DeptCreation
             status
         )
         VALUES ($1, $2, $3, $4)
-        RETURNING id, hospital_id, name, description, status, created_at
+        RETURNING
+            id,
+            hospital_id AS "hospitalId",
+            name,
+            description,
+            status,
+            created_at AS "createdAt",
+            updated_at AS "updatedAt"
     `;
 
     const values = [
@@ -62,4 +75,57 @@ export async function createDepartment(hospitalId: string, payload: DeptCreation
 
     const result = await pool.query(query, values);
     return result.rows[0];
+}
+
+export async function findDepartmentByIdAndHospitalId(
+    hospitalId: string,
+    deptId: string
+) {
+    const pool = getPool();
+
+    const query = `
+        SELECT id, name, description, status
+        FROM hospital_departments
+        WHERE hospital_id = $1
+        AND id = $2
+        LIMIT 1
+    `;
+
+    const result = await pool.query(query, [hospitalId, deptId]);
+
+    return result.rows[0] ?? null;
+}
+
+export async function updateDepartment(deptId: string, hospitalId: string, payLoad: DeptUpdationBody) {
+    const pool = getPool();
+
+    const query = `
+        UPDATE hospital_departments
+        SET
+            name = COALESCE($1, name),
+            description = COALESCE($2, description),
+            status = COALESCE($3, status),
+            updated_at = CURRENT_TIMESTAMP
+        WHERE id = $4
+        AND hospital_id = $5
+        RETURNING
+            id,
+            hospital_id AS "hospitalId",
+            name,
+            description,
+            status,
+            created_at AS "createdAt",
+            updated_at AS "updatedAt"
+    `;
+
+    const values = [
+        payLoad.name ?? null,
+        payLoad.description ?? null,
+        payLoad.status ?? null,
+        deptId,
+        hospitalId
+    ];
+
+    const result = await pool.query(query, values);
+    return result.rows[0] ?? null;
 }

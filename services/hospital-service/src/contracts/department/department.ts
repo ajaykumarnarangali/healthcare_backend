@@ -12,5 +12,14 @@ export const deptContract = c.router({
         responses: {
             201: deptSchema.createDeptResponse
         }
-    }
+    },
+    updateDepartment: {
+        method: "PATCH",
+        path: `${BASIC_ENDPOINT}/department/:departmentId`,
+        pathParams: deptSchema.departmentIdSchema,
+        body: deptSchema.updateDeptSchema,
+        responses: {
+            200: deptSchema.updateDeptResponse
+        }
+    },
 })

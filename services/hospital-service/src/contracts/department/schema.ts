@@ -25,11 +25,32 @@ export const createDeptSchema = zod.object({
             }),
         })
         .default("ACTIVE"),
-});
+}).strict();
 
 export type DeptCreationBody = zod.infer<typeof createDeptSchema>;
 
 export const createDeptResponse = zod.object({
+    success: zod.boolean(),
+    message: zod.string(),
+});
+
+export const updateDeptSchema = createDeptSchema
+    .partial()
+    .strict()
+    .refine(
+        data => Object.keys(data).length > 0,
+        "At least one field must be provided"
+    );
+export const departmentIdSchema = zod.object({
+    departmentId: zod
+        .string()
+        .uuid("Invalid department ID"),
+}).strict();
+
+export type DeptUpdationPathParam = zod.infer<typeof departmentIdSchema>;
+export type DeptUpdationBody = zod.infer<typeof updateDeptSchema>;
+
+export const updateDeptResponse = zod.object({
     success: zod.boolean(),
     message: zod.string(),
 });
