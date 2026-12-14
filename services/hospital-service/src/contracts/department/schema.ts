@@ -54,3 +54,9 @@ export const updateDeptResponse = zod.object({
     success: zod.boolean(),
     message: zod.string(),
 });
+
+
+export const getDeptResponse = zod.object({
+    success: zod.boolean(),
+    message: zod.string(),
+});

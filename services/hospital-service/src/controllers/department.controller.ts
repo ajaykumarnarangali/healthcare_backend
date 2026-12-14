@@ -4,9 +4,25 @@ import * as deptService from "../services/department.service.js";
 import
 type {
     DeptCreationReq,
-    DeptUpdationReq
+    DeptUpdationReq,
+    EmptyRequest
 } from "../contracts/department/types.js";
 
+
+export async function getDepartments(req: EmptyRequest) {
+    const { userId } = req.user!;
+
+    const deptData = await deptService.getDepartments(userId);
+
+    return {
+        status: STATUS_CODES.CREATED,
+        body: {
+            success: true,
+            message: "Department created successfully",
+            data: deptData
+        }
+    };
+}
 
 export async function createDepartment(req: DeptCreationReq) {
     const { userId } = req.user!;

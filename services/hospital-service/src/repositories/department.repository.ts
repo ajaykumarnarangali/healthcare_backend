@@ -129,3 +129,27 @@ export async function updateDepartment(deptId: string, hospitalId: string, payLo
     const result = await pool.query(query, values);
     return result.rows[0] ?? null;
 }
+
+export async function getDepartments(hospitalId: string) {
+    const pool = getPool();
+
+    const query = `
+        SELECT
+            d.id AS "departmentId",
+            d.name AS "departmentName",
+            d.description AS "departmentDesc",
+            COUNT(dh.doctor_id) AS "doctorCount"
+        FROM hospital_departments d
+        LEFT JOIN doctor_hospitals dh
+            ON dh.department_id = d.id
+            AND dh.hospital_id = d.hospital_id
+            AND dh.status = 'ACTIVE'
+        WHERE d.hospital_id = $1
+        GROUP BY d.id ,d.name ,d.description ,d.hospital_id;
+    `
+
+    const values = [hospitalId];
+    const result = await pool.query(query, values);
+
+    return result.rows;
+}

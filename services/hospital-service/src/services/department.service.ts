@@ -7,6 +7,66 @@ import { STATUS_CODES, type UserRole, REDIS_KEYS } from "../constants/index.js";
 import type { DeptCreationBody, DeptUpdationBody } from "../contracts/department/schema.js";
 import { getRedisClient } from "../loaders/redisLoader.js";
 
+
+export async function getDepartments(userId: string) {
+    const hospitalId = await deptRepository.getHospitalIdByUserId(userId);
+
+    if (!hospitalId) {
+        throw new APIError(
+            STATUS_CODES.FORBIDDEN,
+            "You are not authorized to manage a hospital"
+        );
+    }
+
+    const hospital = await hospitalRepository.findHospitalById(hospitalId);
+
+    if (!hospital) {
+        throw new APIError(
+            STATUS_CODES.NOT_FOUND,
+            "Hospital not found"
+        );
+    }
+
+    if (hospital.status !== "ACTIVE") {
+        return [];
+    }
+
+    const redisClient = getRedisClient();
+    const cacheKey = REDIS_KEYS.HOSPITAL_DEPARTMENTS(hospitalId);
+
+    try {
+        const cached = await retry(
+            () => redisClient.get(cacheKey),
+            3,
+            2000,
+            "Get hospital departments cache"
+        );
+
+        if (cached) {
+            return JSON.parse(cached);
+        }
+    } catch (error) {
+        logger.error({ error, hospitalId }, "Failed to get department cache");
+    }
+
+    const deptData = await deptRepository.getDepartments(hospitalId);
+
+    try {
+        await retry(
+            () => redisClient.set(cacheKey, JSON.stringify(deptData), {
+                EX: 1800
+            }),
+            3,
+            2000,
+            "Set hospital departments cache"
+        );
+    } catch (error) {
+        logger.error({ error, hospitalId }, "Failed to set department cache");
+    }
+
+    return deptData;
+}
+
 export async function createDepartment(userId: string, payLoad: DeptCreationBody) {
 
     const hospitalId = await deptRepository.getHospitalIdByUserId(userId);
@@ -68,7 +128,7 @@ export async function createDepartment(userId: string, payLoad: DeptCreationBody
 }
 
 export async function updateDepartment(userId: string, deptId: string, payLoad: DeptUpdationBody) {
-    
+
     const hospitalId = await deptRepository.getHospitalIdByUserId(userId);
 
     if (!hospitalId) {

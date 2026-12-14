@@ -37,3 +37,10 @@ export type DeptUpdationReq = AppRequest<
     DeptUpdationPathParam,
     Express.Multer.File
 >
+
+export type EmptyRequest = AppRequest<
+    undefined,
+    undefined,
+    undefined,
+    undefined
+>

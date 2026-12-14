@@ -14,6 +14,14 @@ import {
 const s = initServer();
 
 export const deptRoutes = s.router(deptContract, {
+    getDepartments: {
+        middleware: [
+            authenticate,
+            authorize("HOSPITAL_ADMIN"),
+            // rateLimiter(rateLimitConfig.getDepartments)
+        ],
+        handler: async (r) => callController(deptController.getDepartments)(r),
+    },
     createDepartment: {
         middleware: [
             authenticate,

@@ -5,6 +5,13 @@ const c = initContract();
 const BASIC_ENDPOINT = "/api/hospitals" as const;
 
 export const deptContract = c.router({
+    getDepartments: {
+        method: "GET",
+        path: `${BASIC_ENDPOINT}/department`,
+        responses: {
+            201: deptSchema.getDeptResponse
+        }
+    },
     createDepartment: {
         method: "POST",
         path: `${BASIC_ENDPOINT}/department`,
