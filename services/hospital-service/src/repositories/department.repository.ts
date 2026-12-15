@@ -137,6 +137,7 @@ export async function getDepartments(hospitalId: string) {
         SELECT
             d.id AS "departmentId",
             d.name AS "departmentName",
+            d.status AS "departmentStatus",
             d.description AS "departmentDesc",
             COUNT(dh.doctor_id) AS "doctorCount"
         FROM hospital_departments d
@@ -145,7 +146,7 @@ export async function getDepartments(hospitalId: string) {
             AND dh.hospital_id = d.hospital_id
             AND dh.status = 'ACTIVE'
         WHERE d.hospital_id = $1
-        GROUP BY d.id ,d.name ,d.description ,d.hospital_id;
+        GROUP BY d.id ,d.name ,d.description,d.status ,d.hospital_id;
     `
 
     const values = [hospitalId];

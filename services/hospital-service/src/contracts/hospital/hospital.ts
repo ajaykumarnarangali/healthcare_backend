@@ -41,7 +41,7 @@ export const hospitalContract = c.router({
     },
     getHospital: {
         method: 'GET',
-        path: `${BASIC_ENDPOINT}/:hospitalId`,
+        path: `${BASIC_ENDPOINT}/details/:hospitalId`,
         pathParams: hospitalSchema.getHospitalPathParam,
         responses: {
             200: hospitalSchema.getHospitalResponse
