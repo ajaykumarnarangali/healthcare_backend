@@ -14,5 +14,5 @@ CREATE TABLE doctor_hospitals (
     updated_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
-CREATE UNIQUE INDEX unique_doctor_hospital
-ON doctor_hospitals (doctor_id, hospital_id);
+CREATE UNIQUE INDEX unique_doctor_hospital_department
+ON doctor_hospitals (doctor_id, hospital_id, department_id);

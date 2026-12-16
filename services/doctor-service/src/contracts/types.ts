@@ -1,5 +1,8 @@
 import type { Request as ExpressRequest } from "express";
-import type { createDoctorProfileBody, udpateDoctorProfileBody } from "./schema.js";
+import type {
+    createDoctorProfileBody,
+    udpateDoctorProfileBody
+} from "./schema.js";
 
 type AuthenticatedUser = {
     userId: string;

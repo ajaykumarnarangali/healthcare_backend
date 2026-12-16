@@ -443,3 +443,48 @@ export async function activateUserAccount(user_id: string) {
 
     return result.rows[0] ?? null;
 }
+
+type getDoctorListQuery = {
+    search: string;
+    page: number;
+    limit: number;
+};
+export async function getDoctorsList(queryParam: getDoctorListQuery) {
+    const pool = getPool();
+    const {
+        search,
+        page,
+        limit
+    } = queryParam;
+
+    const query = `
+        SELECT
+            u.id AS "doctorId",
+            up.first_name AS "firstName",
+            up.last_name AS "lastName"
+        FROM users AS u
+        LEFT JOIN user_profiles AS up
+            ON u.id = up.user_id
+        WHERE u.role = 'DOCTOR'
+            AND u.status = 'ACTIVE'
+            AND (
+                $1 = '%'
+                OR up.first_name ILIKE $1
+                OR up.last_name ILIKE $1
+            )
+        ORDER BY u.created_at ASC
+        LIMIT $2
+        OFFSET $3
+    `;
+
+    const offset = (page - 1) * limit;
+    const values = [
+        search,
+        limit + 1,
+        offset
+    ];
+
+    const result = await pool.query(query, values);
+
+    return result.rows;
+}

@@ -4,6 +4,7 @@ import type {
     acceptInvitationQuery,
     adminInviteBody,
     createPatientProfileBody,
+    getDoctorDirectoryPathParam,
     GetUsersPathParam,
     updatePatientProfileBody
 } from "../user/schema.js";
@@ -58,6 +59,13 @@ export type inviteHospitalAdminRequest = AppRequest<
 export type acceptInvitationRequest = AppRequest<
     acceptInvitationQuery,
     acceptInvitationBody,
+    undefined,
+    undefined
+>;
+
+export type getDoctorDirectory = AppRequest<
+    getDoctorDirectoryPathParam,
+    undefined,
     undefined,
     undefined
 >;

@@ -57,5 +57,14 @@ export const userContract = c.router({
         responses: {
             201: userSchema.acceptInvitationResponseSchema
         }
-    }
+    },
+
+    getDoctorDirectory: {
+        method: "GET",
+        path: `${BASIC_ENDPOINT}/doctors/directory`,
+        query: userSchema.getDoctorDirectoryQuerySchema,
+        responses: {
+            200: userSchema.getDoctorDirectoryResponse,
+        }
+    },
 })

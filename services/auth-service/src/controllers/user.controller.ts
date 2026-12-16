@@ -7,9 +7,10 @@ import type {
     updateProfileRequest,
     getUserByQueryRequest,
     inviteHospitalAdminRequest,
-    acceptInvitationRequest
+    acceptInvitationRequest,
+    getDoctorDirectory
 } from "../contracts/user/types.js";
-import { getUsersQuerySchema } from "../contracts/user/schema.js";
+import { getDoctorDirectoryQuerySchema, getUsersQuerySchema } from "../contracts/user/schema.js";
 
 
 export async function createProfile(req: createProfileRequest) {
@@ -144,4 +145,22 @@ export async function acceptInvitation(req: acceptInvitationRequest) {
             message: "Accepting invitation Processed Successfully"
         }
     }
+}
+
+export async function getDoctorDirectory(req: getDoctorDirectory) {
+    const query = req.query;
+    const result = getDoctorDirectoryQuerySchema.parse(query);
+
+    const { doctors, pagination } = await userService.getDoctorDirectory(result);
+    return {
+        status: STATUS_CODES.OK,
+        body: {
+            success: true,
+            message: "doctors fetched successfully",
+            data: {
+                doctors,
+                pagination
+            }
+        }
+    };
 }

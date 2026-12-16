@@ -190,3 +190,15 @@ export const acceptInvitationResponseSchema = z.object({
     success: z.boolean(),
     message: z.string()
 });
+
+export const getDoctorDirectoryQuerySchema = z.object({
+    page: z.string().default("1"),
+    limit: z.string().default("10"),
+    search: z.string().trim().optional()
+});
+export type getDoctorDirectoryPathParam = z.infer<typeof getDoctorDirectoryQuerySchema>
+
+export const getDoctorDirectoryResponse = z.object({
+    success: z.boolean(),
+    message: z.string()
+});

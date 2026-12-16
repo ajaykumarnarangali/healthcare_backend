@@ -1,7 +1,10 @@
 import { STATUS_CODES } from "../constants/statusCodes.js";
 import * as doctorService from "../services/doctor.service.js";
-import type { createDoctorProfileRequest, emptyRequest, updateDoctorProfileRequest } from "../contracts/types.js";
-
+import type {
+    createDoctorProfileRequest,
+    emptyRequest
+    , updateDoctorProfileRequest
+} from "../contracts/types.js";
 
 export async function createDoctorProfile(req: createDoctorProfileRequest) {
     const { userId } = req.user!;

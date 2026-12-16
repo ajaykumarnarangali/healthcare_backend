@@ -13,7 +13,8 @@ export type RateLimitEndpoint =
     | "updateProfile"
     | "getUsersByQuery"
     | "inviteHospitalAdmin"
-    | "acceptInvitation";
+    | "acceptInvitation"
+    | "getDoctorDirectory";
 
 export type RateLimitConfig = {
     name: string,
@@ -110,6 +111,13 @@ export const rateLimitConfig: Record<RateLimitEndpoint, RateLimitConfig> = {
 
     acceptInvitation: {
         name: "accept:invitation",
+        windowMs: FIFTEEN_MINUTES,
+        limit: 25,
+        keyTypes: ["ip", "userId"]
+    },
+
+    getDoctorDirectory: {
+        name: "get:doctor-directory",
         windowMs: FIFTEEN_MINUTES,
         limit: 25,
         keyTypes: ["ip", "userId"]

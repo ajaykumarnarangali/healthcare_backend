@@ -11,6 +11,7 @@ import bcrypt from "bcrypt";
 import {
     type adminInviteBody,
     type createPatientProfileBody,
+    type getDoctorDirectoryPathParam,
     type GetUsersPathParam,
     type updatePatientProfileBody
 } from "../contracts/user/schema.js";
@@ -486,4 +487,37 @@ export async function acceptInvitation(token: string, password: string) {
 
         throw error;
     }
-} 
+}
+
+export async function getDoctorDirectory(query: getDoctorDirectoryPathParam) {
+    const { page, search } = query;
+
+    const searchTerm = search ? `%${search}%` : "%";
+
+    type UpdatedQuery = {
+        search: string;
+        page: number;
+        limit: number;
+    };
+    const updatedQuery: UpdatedQuery = {
+        search: searchTerm,
+        page: Math.max(Number(page) || 1, 1),
+        limit: Math.min(Math.max(Number(query.limit) || 10, 1), 50)
+    };
+
+    const doctors = await userRepository.getDoctorsList(updatedQuery);
+    const hasNext = doctors.length > updatedQuery.limit;
+
+    if (hasNext) {
+        doctors.pop();
+    }
+
+    return {
+        doctors,
+        pagination: {
+            hasNext,
+            currentPage: updatedQuery.page,
+            limit: updatedQuery.limit
+        }
+    };
+}

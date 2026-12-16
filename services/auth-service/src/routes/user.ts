@@ -60,5 +60,13 @@ export const userRoutes = s.router(userContract, {
             // rateLimiter(rateLimitConfig.acceptInvitation)
         ],
         handler: async (r) => callController(userController.acceptInvitation)(r),
+    },
+    getDoctorDirectory: {
+        middleware: [
+            authenticate,
+            authorize("HOSPITAL_ADMIN"),
+            // rateLimiter(rateLimitConfig.getDoctorDirectory)
+        ],
+        handler: async (r) => callController(userController.getDoctorDirectory)(r),
     }
 });
