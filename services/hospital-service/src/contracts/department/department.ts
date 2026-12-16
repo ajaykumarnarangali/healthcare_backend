@@ -7,7 +7,7 @@ const BASIC_ENDPOINT = "/api/hospitals" as const;
 export const deptContract = c.router({
     getDepartments: {
         method: "GET",
-        path: `${BASIC_ENDPOINT}/department`,
+        path: `${BASIC_ENDPOINT}/departments`,
         responses: {
             201: deptSchema.getDeptResponse
         }
