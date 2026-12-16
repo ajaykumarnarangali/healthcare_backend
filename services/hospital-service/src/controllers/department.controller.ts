@@ -5,8 +5,10 @@ import
 type {
     DeptCreationReq,
     DeptUpdationReq,
-    EmptyRequest
+    EmptyRequest,
+    GetDepartmentDirectoryReq
 } from "../contracts/department/types.js";
+import { getDepartmentDirectoryQuerySchema } from "../contracts/department/schema.js";
 
 
 export async function getDepartments(req: EmptyRequest) {
@@ -53,6 +55,25 @@ export async function updateDepartment(req: DeptUpdationReq) {
             success: true,
             message: "Department updated successfully",
             data: deptData
+        }
+    };
+}
+
+export async function getDepartmentDirectory(req: GetDepartmentDirectoryReq) {
+    const { userId } = req.user!
+    const query = req.query;
+    const result = getDepartmentDirectoryQuerySchema.parse(query);
+
+    const { departments, pagination } = await deptService.getDepartmentDirectory(userId, result);
+    return {
+        status: STATUS_CODES.OK,
+        body: {
+            success: true,
+            message: "departments fetched successfully",
+            data: {
+                departments,
+                pagination
+            }
         }
     };
 }

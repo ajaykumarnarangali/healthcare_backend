@@ -2,7 +2,8 @@ import type { Request as ExpressRequest } from "express";
 import type {
     DeptCreationBody,
     DeptUpdationBody,
-    DeptUpdationPathParam
+    DeptUpdationPathParam,
+    GetDepartmentDirectoryQuery
 } from "./schema.js";
 
 type AuthenticatedUser = {
@@ -37,6 +38,13 @@ export type DeptUpdationReq = AppRequest<
     DeptUpdationPathParam,
     Express.Multer.File
 >
+
+export type GetDepartmentDirectoryReq = AppRequest<
+    GetDepartmentDirectoryQuery,
+    undefined,
+    undefined,
+    undefined
+>;
 
 export type EmptyRequest = AppRequest<
     undefined,

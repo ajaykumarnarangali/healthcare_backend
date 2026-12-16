@@ -29,4 +29,11 @@ export const deptContract = c.router({
             200: deptSchema.updateDeptResponse
         }
     },
+    getDepartmentDirectory: {
+        method: "GET",
+        path: `${BASIC_ENDPOINT}/departments/directory`,
+        responses: {
+            200: deptSchema.getDepartmentDirectoryResponse,
+        }
+    },
 })

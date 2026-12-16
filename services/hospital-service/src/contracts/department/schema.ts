@@ -55,8 +55,20 @@ export const updateDeptResponse = zod.object({
     message: zod.string(),
 });
 
-
 export const getDeptResponse = zod.object({
     success: zod.boolean(),
     message: zod.string(),
+});
+
+export const getDepartmentDirectoryQuerySchema = zod.object({
+    page: zod.string().default("1"),
+    limit: zod.string().default("10"),
+    search: zod.string().trim().optional()
+});
+export type GetDepartmentDirectoryQuery =
+    zod.infer<typeof getDepartmentDirectoryQuerySchema>;
+
+export const getDepartmentDirectoryResponse = zod.object({
+    success: zod.boolean(),
+    message: zod.string()
 });

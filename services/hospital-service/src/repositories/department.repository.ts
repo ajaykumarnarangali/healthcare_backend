@@ -154,3 +154,37 @@ export async function getDepartments(hospitalId: string) {
 
     return result.rows;
 }
+
+export type UpdatedDepartmentDirectoryQuery = {
+    search: string;
+    page: number;
+    limit: number;
+};
+
+export async function getDepartmentDirectory(
+    hospitalId: string,
+    queryParam: UpdatedDepartmentDirectoryQuery
+) {
+    const pool = getPool();
+    const { limit, page, search } = queryParam;
+
+    const query = `
+        SELECT id, name
+        FROM hospital_departments
+        WHERE hospital_id = $1
+        AND (
+            $2 = '%'
+            OR name ILIKE $2
+        )
+        AND status = 'ACTIVE'
+        LIMIT $3
+        OFFSET $4
+    `;
+
+    const offset = (page - 1) * limit;
+    const values = [hospitalId, search, limit + 1, offset];
+
+    const result = await pool.query(query, values);
+
+    return result.rows;
+}

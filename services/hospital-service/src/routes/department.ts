@@ -37,5 +37,13 @@ export const deptRoutes = s.router(deptContract, {
             // rateLimiter(rateLimitConfig.updateDepartment)
         ],
         handler: async (r) => callController(deptController.updateDepartment)(r),
+    },
+    getDepartmentDirectory: {
+        middleware: [
+            authenticate,
+            authorize("HOSPITAL_ADMIN"),
+            // rateLimiter(rateLimitConfig.getDeptDirectory)
+        ],
+        handler: async (r) => callController(deptController.getDepartmentDirectory)(r),
     }
 });
