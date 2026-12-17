@@ -54,4 +54,12 @@ export const hospitalContract = c.router({
             201: hospitalSchema.assignDoctorResponse
         }
     },
+    removeDoctorAssignment: {
+        method: 'DELETE',
+        path: `${BASIC_ENDPOINT}/doctor/assign/:assignmentId`,
+        pathParams: hospitalSchema.removeDoctorAssignmentSchema,
+        responses: {
+            200: hospitalSchema.removeDoctorAssignmentResponse
+        }
+    },
 });

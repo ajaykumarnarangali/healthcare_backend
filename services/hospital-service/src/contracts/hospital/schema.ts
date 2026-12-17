@@ -197,3 +197,16 @@ export const assignDoctorResponse = zod.object({
     success: zod.boolean(),
     message: zod.string(),
 });
+
+
+export const removeDoctorAssignmentSchema = z.object({
+    assignmentId: z.string({
+        required_error: 'Assignment ID is required',
+        invalid_type_error: 'Assignment ID must be a string'
+    }).uuid('Invalid assignment ID format')
+});
+export type RemoveDoctorAssignmentPathParam = zod.infer<typeof removeDoctorAssignmentSchema>;
+
+export const removeDoctorAssignmentResponse = z.object({
+    message: z.string()
+});

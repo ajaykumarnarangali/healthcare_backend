@@ -361,3 +361,20 @@ export async function assignDoctor(
 
     return result.rows[0] ?? null;
 }
+
+export async function removeDoctorAssignment(
+    assignmentId: string,
+    hospitalId: string
+) {
+    const pool = getPool();
+
+    const query = `
+        DELETE FROM doctor_hospitals
+        WHERE id = $1 AND hospital_id = $2
+        RETURNING id
+    `;
+
+    const result = await pool.query(query, [assignmentId, hospitalId]);
+
+    return result.rows[0] ?? null;
+}

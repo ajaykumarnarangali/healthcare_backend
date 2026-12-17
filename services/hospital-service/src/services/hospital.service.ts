@@ -377,7 +377,7 @@ export async function assignDoctor(userId: string, payLoad: AssignDoctor) {
             "Doctor account is inactive"
         );
     }
-    
+
     if (!doctorProfile.profile_completed) {
         throw new APIError(
             STATUS_CODES.FORBIDDEN,
@@ -430,4 +430,49 @@ export async function assignDoctor(userId: string, payLoad: AssignDoctor) {
 
         throw error;
     }
+}
+
+export async function removeDoctorAssignment(
+    userId: string,
+    assignmentId: string
+) {
+    const hospitalId = await deptRepository.getHospitalIdByUserId(userId);
+
+    if (!hospitalId) {
+        throw new APIError(
+            STATUS_CODES.FORBIDDEN,
+            "You are not authorized to manage a hospital"
+        );
+    }
+
+    const hospital = await hospitalRepository.findHospitalById(hospitalId);
+
+    if (!hospital) {
+        throw new APIError(
+            STATUS_CODES.NOT_FOUND,
+            "Hospital not found"
+        );
+    }
+
+    if (hospital.status !== "ACTIVE") {
+        throw new APIError(
+            STATUS_CODES.FORBIDDEN,
+            "Cannot manage assignments of an inactive hospital"
+        );
+    }
+
+    const deletedAssignment =
+        await hospitalRepository.removeDoctorAssignment(
+            assignmentId,
+            hospitalId
+        );
+
+    if (!deletedAssignment) {
+        throw new APIError(
+            STATUS_CODES.NOT_FOUND,
+            "Doctor assignment not found"
+        );
+    }
+
+    return true;
 }

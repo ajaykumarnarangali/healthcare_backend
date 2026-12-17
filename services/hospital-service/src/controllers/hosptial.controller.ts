@@ -7,7 +7,8 @@ import type {
     HospitalGetReq,
     HospitalsGetReq,
     HospitalsSummaryGetReq,
-    HospitalUpdationReq
+    HospitalUpdationReq,
+    RemoveDoctorAssignmentReq
 } from "../contracts/hospital/types.js";
 import { assignDoctorSchema, getHospitalsQuerySchema, getHospitalsSummaryQuerySchema } from "../contracts/hospital/schema.js";
 
@@ -114,6 +115,21 @@ export async function assignDoctor(req: DoctorAssignMentReq) {
         body: {
             message: "Doctor assigned successfully",
             data: assignedData
+        }
+    };
+}
+
+export async function removeDoctorAssignment(req: RemoveDoctorAssignmentReq) {
+    const { userId } = req.user!;
+    const { assignmentId } = req.params;
+
+    await hospitalService.removeDoctorAssignment(userId, assignmentId);
+
+    return {
+        status: STATUS_CODES.OK,
+        body: {
+            success: true,
+            message: "Doctor assignment removed successfully"
         }
     };
 }

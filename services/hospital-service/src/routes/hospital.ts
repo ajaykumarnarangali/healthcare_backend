@@ -61,8 +61,16 @@ export const hospitalRoutes = s.router(hospitalContract, {
         middleware: [
             authenticate,
             authorize("HOSPITAL_ADMIN"),
-            rateLimiter(rateLimitConfig.assignDoctor),
+            // rateLimiter(rateLimitConfig.assignDoctor),
         ],
         handler: async (r) => callController(hospitalController.assignDoctor)(r)
+    },
+    removeDoctorAssignment: {
+        middleware: [
+            authenticate,
+            authorize("HOSPITAL_ADMIN"),
+            rateLimiter(rateLimitConfig.removeDoctorAssignment),
+        ],
+        handler: async (r) => callController(hospitalController.removeDoctorAssignment)(r)
     }
 }); 

@@ -10,7 +10,8 @@ export type RateLimitEndpoint =
     | "updateDepartment"
     | "getDepartments"
     | "getDeptDirectory"
-    | "assignDoctor";
+    | "assignDoctor"
+    | "removeDoctorAssignment";
 
 export type RateLimitConfig = {
     name: string,
@@ -57,7 +58,12 @@ export const rateLimitConfig: Record<RateLimitEndpoint, RateLimitConfig> = {
         limit: 25,
         keyTypes: ["ip", "userId"]
     },
-
+    removeDoctorAssignment: {
+        name: "hospitals:remove-assigned-doctor",
+        windowMs: FIFTEEN_MINUTES,
+        limit: 25,
+        keyTypes: ["ip", "userId"]
+    },
     // department routes
 
     createDepartment: {

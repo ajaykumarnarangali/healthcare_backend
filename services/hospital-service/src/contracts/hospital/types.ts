@@ -6,7 +6,8 @@ import type {
     GetHospitalPathParam,
     GetHospitalsPathParam,
     GetHospitalsSummaryPathParam,
-    AssignDoctor
+    AssignDoctor,
+    RemoveDoctorAssignmentPathParam
 } from "../hospital/schema.js";
 
 type AuthenticatedUser = {
@@ -67,6 +68,13 @@ export type DoctorAssignMentReq = AppRequest<
     undefined,
     AssignDoctor,
     undefined,
+    undefined
+>;
+
+export type RemoveDoctorAssignmentReq = AppRequest<
+    undefined,
+    undefined,
+    RemoveDoctorAssignmentPathParam,
     undefined
 >;
 
