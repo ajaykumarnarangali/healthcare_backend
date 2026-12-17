@@ -56,5 +56,13 @@ export const hospitalRoutes = s.router(hospitalContract, {
             uploadSingleFile("hospitalImage")
         ],
         handler: async (r) => callController(hospitalController.getHospital)(r)
+    },
+    assignDoctor: {
+        middleware: [
+            authenticate,
+            authorize("HOSPITAL_ADMIN"),
+            rateLimiter(rateLimitConfig.assignDoctor),
+        ],
+        handler: async (r) => callController(hospitalController.assignDoctor)(r)
     }
 }); 

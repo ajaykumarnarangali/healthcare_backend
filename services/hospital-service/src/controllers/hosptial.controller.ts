@@ -2,13 +2,14 @@ import { APIError } from "../error/APIError.js";
 import { STATUS_CODES, type UserRole } from "../constants/index.js";
 import * as hospitalService from "../services/hospital.service.js";
 import type {
+    DoctorAssignMentReq,
     HospitalCreationReq,
     HospitalGetReq,
     HospitalsGetReq,
     HospitalsSummaryGetReq,
     HospitalUpdationReq
 } from "../contracts/hospital/types.js";
-import { getHospitalsQuerySchema, getHospitalsSummaryQuerySchema } from "../contracts/hospital/schema.js";
+import { assignDoctorSchema, getHospitalsQuerySchema, getHospitalsSummaryQuerySchema } from "../contracts/hospital/schema.js";
 
 export async function createHospital(req: HospitalCreationReq) {
 
@@ -101,4 +102,12 @@ export async function getHospitalsSummary(req: HospitalsSummaryGetReq) {
             }
         }
     };
+}
+
+export async function assignDoctor(req: DoctorAssignMentReq) {
+    const { userId } = req.user!;
+    const payLoad = assignDoctorSchema.parse(req.body);
+
+    const assignedData = await hospitalService.assignDoctor(userId, payLoad);
+
 }

@@ -163,3 +163,37 @@ export const getHospitalsSummaryResponse = zod.object({
     message: zod.string(),
     data: zod.array(zod.any()),
 });
+
+import { z } from 'zod';
+
+export const assignDoctorSchema = z.object({
+    doctorId: z.string({
+        required_error: 'Doctor ID is required',
+        invalid_type_error: 'Doctor ID must be a string'
+    }).uuid('Invalid doctor ID format'),
+
+    departmentId: z.string({
+        required_error: 'Department ID is required',
+        invalid_type_error: 'Department ID must be a string'
+    }).uuid('Invalid department ID format'),
+
+    designation: z.string()
+        .trim()
+        .max(100, 'Designation cannot exceed 100 characters')
+        .optional(),
+
+    status: z.enum(['ACTIVE', 'INACTIVE'], {
+        required_error: 'Assignment status is required',
+        invalid_type_error: 'Invalid assignment status'
+    }).default('ACTIVE'),
+
+    joinedAt: z.coerce.date({
+        invalid_type_error: 'Invalid joining date'
+    }).optional()
+});
+export type AssignDoctor = zod.infer<typeof assignDoctorSchema>;
+
+export const assignDoctorResponse = zod.object({
+    success: zod.boolean(),
+    message: zod.string(),
+});

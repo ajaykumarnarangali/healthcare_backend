@@ -4,7 +4,6 @@ import * as hospitalSchema from "./schema.js";
 const c = initContract();
 const BASIC_ENDPOINT = "/api/hospitals" as const;
 
-
 export const hospitalContract = c.router({
     createHospital: {
         method: 'POST',
@@ -46,5 +45,13 @@ export const hospitalContract = c.router({
         responses: {
             200: hospitalSchema.getHospitalResponse
         }
-    }
+    },
+    assignDoctor: {
+        method: 'POST',
+        path: `${BASIC_ENDPOINT}/doctor/assign`,
+        body: hospitalSchema.assignDoctorSchema,
+        responses: {
+            201: hospitalSchema.assignDoctorResponse
+        }
+    },
 });

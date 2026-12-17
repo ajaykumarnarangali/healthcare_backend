@@ -4,13 +4,15 @@ import { retry } from "../utils/retry.js";
 import { STATUS_CODES, type UserRole, REDIS_KEYS } from "../constants/index.js";
 import { uploadImage, deleteImage } from "../utils/imageUpload.js";
 import * as hospitalRepository from "../repositories/hospital.repository.js";
+import * as deptRepository from "../repositories/department.repository.js";
 import * as userGrpcService from "../services/user.grpc.service.js";
 import { logger } from "../utils/logger.js";
 import {
     type HospitalCreationBody,
     type HospitalUpdaionBody,
     type GetHospitalsPathParam,
-    type GetHospitalsSummaryPathParam
+    type GetHospitalsSummaryPathParam,
+    type AssignDoctor
 } from "../contracts/hospital/schema.js";
 
 interface HospitalCreationData extends HospitalCreationBody {
@@ -313,5 +315,119 @@ export async function getHospitalsSummary(query: GetHospitalsSummaryPathParam) {
             limit: updatedQuery.limit,
             hasNextPage
         }
+    }
+}
+
+export async function assignDoctor(userId: string, payLoad: AssignDoctor) {
+
+    const hospitalId = await deptRepository.getHospitalIdByUserId(userId);
+
+    if (!hospitalId) {
+        throw new APIError(
+            STATUS_CODES.FORBIDDEN,
+            "You are not authorized to manage a hospital"
+        );
+    }
+    const [
+        hospital,
+        assigningUserDetails,
+        department,
+        doctorProfile
+    ] = await Promise.all([
+        hospitalRepository.findHospitalById(hospitalId),
+        userGrpcService.getUser(payLoad.doctorId),
+        deptRepository.findDepartmentByIdAndHospitalId(
+            hospitalId,
+            payLoad.departmentId
+        ),
+        userGrpcService.checkDoctorProfile(payLoad.doctorId)
+    ]);
+
+    if (!hospital) {
+        throw new APIError(
+            STATUS_CODES.NOT_FOUND,
+            "Hospital not found"
+        );
+    }
+
+    if (hospital.status !== "ACTIVE") {
+        throw new APIError(
+            STATUS_CODES.FORBIDDEN,
+            "Cannot access departments of an inactive hospital"
+        );
+    }
+
+    if (!assigningUserDetails?.userId) {
+        throw new APIError(
+            STATUS_CODES.NOT_FOUND,
+            "Doctor not found"
+        );
+    }
+
+    if (assigningUserDetails.role !== "DOCTOR") {
+        throw new APIError(
+            STATUS_CODES.BAD_REQUEST,
+            "Selected user is not a doctor"
+        );
+    }
+
+    if (assigningUserDetails.status !== "ACTIVE") {
+        throw new APIError(
+            STATUS_CODES.FORBIDDEN,
+            "Doctor account is inactive"
+        );
+    }
+
+    if (!doctorProfile.profile_completed) {
+        throw new APIError(
+            STATUS_CODES.FORBIDDEN,
+            "Doctor professional profile is not completed"
+        );
+    }
+
+    if (!department) {
+        throw new APIError(
+            STATUS_CODES.NOT_FOUND,
+            "Department not found in this hospital"
+        );
+    }
+
+    if (department.status !== "ACTIVE") {
+        throw new APIError(
+            STATUS_CODES.FORBIDDEN,
+            "Cannot assign a doctor to an inactive department"
+        );
+    }
+
+    const existingAssignment =
+        await hospitalRepository.findDoctorAssignment(
+            payLoad.doctorId,
+            hospitalId,
+            payLoad.departmentId
+        );
+
+    if (existingAssignment) {
+        throw new APIError(
+            STATUS_CODES.CONFLICT,
+            "Doctor is already assigned to this department at this hospital"
+        );
+    }
+
+    try {
+        const assignedData = await hospitalRepository.assignDoctor(
+            payLoad,
+            hospitalId
+        );
+
+        return assignedData;
+    } catch (error: any) {
+        if (error.code === "23505") {
+            throw new APIError(
+                STATUS_CODES.CONFLICT,
+                "Doctor is already assigned to this department at this hospital"
+            );
+        }
+
+        throw error;
     }
 }

@@ -1,5 +1,6 @@
 import { getPool } from "../loaders/postgresLoader.js";
 import type {
+    AssignDoctor,
     GetHospitalsPathParam,
     GetHospitalsSummaryPathParam,
     HospitalCreationBody,
@@ -294,4 +295,69 @@ export async function assignHospitalAdmin(user_id: string, hospital_id: string) 
     const result = await pool.query(sqlQuery, values);
 
     return result.rows[0];
+}
+
+export async function findDoctorAssignment(
+    doctorId: string,
+    hospitalId: string,
+    deptId: string
+) {
+    const pool = getPool();
+
+    const query = `
+        SELECT id, doctor_id, hospital_id, department_id, status
+        FROM doctor_hospitals
+        WHERE doctor_id = $1
+        AND hospital_id = $2
+        AND department_id = $3
+        LIMIT 1
+    `;
+
+    const result = await pool.query(query, [
+        doctorId,
+        hospitalId,
+        deptId
+    ]);
+
+    return result.rows[0] ?? null;
+}
+
+export async function assignDoctor(
+    payLoad: AssignDoctor,
+    hospitalId: string
+) {
+    const pool = getPool();
+
+    const query = `
+        INSERT INTO doctor_hospitals (
+            doctor_id,
+            hospital_id,
+            department_id,
+            designation,
+            status
+        )
+        VALUES ($1, $2, $3, $4, $5)
+        RETURNING
+            id AS "assignmentId",
+            doctor_id AS "doctorId",
+            hospital_id AS "hospitalId",
+            department_id AS "departmentId",
+            designation,
+            status,
+            joined_at AS "joinedAt",
+            created_at AS "createdAt",
+            updated_at AS "updatedAt";
+    `;
+
+    const values = [
+        payLoad.doctorId,
+        hospitalId,
+        payLoad.departmentId,
+        payLoad.designation ?? null,
+        payLoad.status 
+    ];
+
+    const result = await pool.query(query, values);
+
+    return result.rows[0] ?? null;
 }

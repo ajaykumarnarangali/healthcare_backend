@@ -9,7 +9,8 @@ export type RateLimitEndpoint =
     | "createDepartment"
     | "updateDepartment"
     | "getDepartments"
-    | "getDeptDirectory";
+    | "getDeptDirectory"
+    | "assignDoctor";
 
 export type RateLimitConfig = {
     name: string,
@@ -46,6 +47,12 @@ export const rateLimitConfig: Record<RateLimitEndpoint, RateLimitConfig> = {
     },
     getHospitals_summary_admin: {
         name: "hospitals_summary:admin",
+        windowMs: FIFTEEN_MINUTES,
+        limit: 25,
+        keyTypes: ["ip", "userId"]
+    },
+    assignDoctor: {
+        name: "hospitals:assign-doctor",
         windowMs: FIFTEEN_MINUTES,
         limit: 25,
         keyTypes: ["ip", "userId"]

@@ -1,5 +1,6 @@
 import grpc from '@grpc/grpc-js';
 import userClient from '../grpc/client/user.grpc.client.js';
+import doctorClient from '../grpc/client/doctor.grpc.client.js';
 
 interface GetUserResponse {
     user_id: string;
@@ -30,6 +31,30 @@ export function getAdminAssociatedHospIds(): Promise<GetAdminAssociatedHospRes> 
         userClient.getInvitedHospitalIds(
             {},
             (error: grpc.ServiceError | null, response: GetAdminAssociatedHospRes) => {
+                if (error) {
+                    return reject(error);
+                }
+
+                resolve(response);
+            }
+        );
+    });
+}
+
+interface CheckDoctorProfileResponse {
+    profile_completed: boolean;
+}
+
+export function checkDoctorProfile(
+    doctorId: string
+): Promise<CheckDoctorProfileResponse> {
+    return new Promise((resolve, reject) => {
+        doctorClient.checkDoctorProfile(
+            { doctor_id: doctorId },
+            (
+                error: grpc.ServiceError | null,
+                response: CheckDoctorProfileResponse
+            ) => {
                 if (error) {
                     return reject(error);
                 }
