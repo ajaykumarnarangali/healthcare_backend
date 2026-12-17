@@ -109,5 +109,11 @@ export async function assignDoctor(req: DoctorAssignMentReq) {
     const payLoad = assignDoctorSchema.parse(req.body);
 
     const assignedData = await hospitalService.assignDoctor(userId, payLoad);
-
+    return {
+        status: 201,
+        body: {
+            message: "Doctor assigned successfully",
+            data: assignedData
+        }
+    };
 }

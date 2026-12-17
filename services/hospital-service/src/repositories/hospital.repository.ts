@@ -354,7 +354,7 @@ export async function assignDoctor(
         hospitalId,
         payLoad.departmentId,
         payLoad.designation ?? null,
-        payLoad.status 
+        payLoad.status
     ];
 
     const result = await pool.query(query, values);

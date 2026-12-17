@@ -1,7 +1,6 @@
 syntax = "proto3";
 
-package user;
-
+package doctor;
 
 service DoctorService {
     rpc CheckDoctorProfile (CheckDoctorProfileRequest)
@@ -9,8 +8,9 @@ service DoctorService {
 }
 
 message CheckDoctorProfileRequest {
-    string doctor_id;
+    string doctor_id = 1;
 }
+
 message CheckDoctorProfileResponse {
     string doctor_id = 1;
     bool profile_completed = 2;

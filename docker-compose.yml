@@ -10,7 +10,7 @@ services:
       - ./api-gateway/nginx/conf.d:/etc/nginx/conf.d:ro
     depends_on:
       - auth-service
-      # - doctor-service
+      - doctor-service
       # - notification-service
       - hospital-service
     networks:
@@ -67,31 +67,31 @@ services:
   #   networks:
   #     - backend_net
 
-  # doctor-service:
-  #   build:
-  #     context: ./services/doctor-service
-  #     dockerfile: Dockerfile
-  #   container_name: doctor-service
-  #   expose:
-  #     - "3003"
-  #   env_file:
-  #     - ./services/doctor-service/.env
-  #   volumes:
-  #     - ./infrastructure/certificates:/app/infrastructure/certificates:ro
-  #     - ./services/doctor-service:/app
-  #     - /app/node_modules
-  #   environment:
-  #     CHOKIDAR_USEPOLLING: "true"
-  #     CHOKIDAR_INTERVAL: "500"
-  #   depends_on:
-  #     postgres:
-  #       condition: service_healthy
-  #     rabbitmq:
-  #       condition: service_healthy
-  #     redis:
-  #       condition: service_healthy
-  #   networks:
-  #     - backend_net
+  doctor-service:
+    build:
+      context: ./services/doctor-service
+      dockerfile: Dockerfile
+    container_name: doctor-service
+    expose:
+      - "3003"
+    env_file:
+      - ./services/doctor-service/.env
+    volumes:
+      - ./infrastructure/certificates:/app/infrastructure/certificates:ro
+      - ./services/doctor-service:/app
+      - /app/node_modules
+    environment:
+      CHOKIDAR_USEPOLLING: "true"
+      CHOKIDAR_INTERVAL: "500"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - backend_net
 
   hospital-service:
     build:

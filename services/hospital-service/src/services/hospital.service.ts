@@ -357,7 +357,7 @@ export async function assignDoctor(userId: string, payLoad: AssignDoctor) {
         );
     }
 
-    if (!assigningUserDetails?.userId) {
+    if (!assigningUserDetails?.user_id) {
         throw new APIError(
             STATUS_CODES.NOT_FOUND,
             "Doctor not found"
@@ -377,7 +377,7 @@ export async function assignDoctor(userId: string, payLoad: AssignDoctor) {
             "Doctor account is inactive"
         );
     }
-
+    
     if (!doctorProfile.profile_completed) {
         throw new APIError(
             STATUS_CODES.FORBIDDEN,

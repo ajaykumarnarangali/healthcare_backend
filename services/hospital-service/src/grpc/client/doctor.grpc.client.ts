@@ -39,7 +39,7 @@ function generateDoctorClient() {
         clientCert
     );
 
-    const doctorClient = new doctorProto.user.DoctorService(
+    const doctorClient = new doctorProto.doctor.DoctorService(
         process.env.DOCTOR_GRPC_URL || 'doctor-service:50053',
         credentials
     );
