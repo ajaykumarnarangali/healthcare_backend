@@ -1,0 +1,17 @@
+syntax = "proto3";
+
+package user;
+
+
+service DoctorService {
+    rpc CheckDoctorProfile (CheckDoctorProfileRequest)
+        returns (CheckDoctorProfileResponse);
+}
+
+message CheckDoctorProfileRequest {
+    string doctor_id;
+}
+message CheckDoctorProfileResponse {
+    string doctor_id = 1;
+    bool profile_completed = 2;
+}
