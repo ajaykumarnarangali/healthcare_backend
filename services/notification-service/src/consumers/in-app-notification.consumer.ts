@@ -1,18 +1,18 @@
-import { getRabbitMQChannel } from "../loaders/init.js"
+
+import { getRabbitMQChannel } from "../loaders/init.js";
 import {
     RABBITMQ_EXCHANGE,
-    NOTIFICATION_QUEUE,
+    IN_APP_NOTIFICATION_QUEUE,
     NOTIFICATION_DLQ,
     RABBITMQ_ROUTING_KEYS
 } from "../constants/rabbitmq.constants.js";
 import * as processedEventRepository from "../repositories/processed-event.repository.js";
-import * as emailService from "../services/email.service.js";
 import { logger } from "../utils/logger.js";
 
-export function startNotificationConsumer() {
+export function startInAppNotificationConsumer() {
     const channel = getRabbitMQChannel();
 
-    channel.consume(NOTIFICATION_QUEUE, async (message) => {
+    channel.consume(IN_APP_NOTIFICATION_QUEUE, async (message) => {
         if (!message) return;
 
         try {
@@ -25,7 +25,7 @@ export function startNotificationConsumer() {
                     eventId: event.eventId,
                     routingKey: message.fields.routingKey,
                 },
-                "Notification event received"
+                "In-app notification event received"
             );
 
             const alreadyProcessed =
@@ -42,56 +42,43 @@ export function startNotificationConsumer() {
             }
 
             switch (message.fields.routingKey) {
-                case RABBITMQ_ROUTING_KEYS.USER_EMAIL_VERIFICATION_REQUESTED:
-                    await emailService.sendVerificationEmail({
-                        email: event.email,
-                        userId: event.userId,
-                        verificationToken: event.verificationToken
-                    });
-                    await processedEventRepository.markAsProcessed(event.eventId);
-                    logger.info(
-                        {
-                            email: event.email,
-                            eventId: event.eventId,
-                            routingKey: message.fields.routingKey,
-                        },
-                        "Email verification notification processed successfully"
-                    );
+                case RABBITMQ_ROUTING_KEYS.DOCTOR_ASSIGNED:
+
                     break;
-                case RABBITMQ_ROUTING_KEYS.USER_HOSPITAL_ADMIN_INVITATION_REQUESTED:
-                    await emailService.sendHospitalAdminInvitationEmail({
-                        email: event.email,
-                        name: event.name,
-                        token: event.token
-                    });
 
-                    await processedEventRepository.markAsProcessed(event.eventId);
+                case RABBITMQ_ROUTING_KEYS.DOCTOR_REMOVED:
 
-                    logger.info(
-                        {
-                            eventId: event.eventId,
-                            routingKey: message.fields.routingKey
-                        },
-                        "Hospital admin invitation email processed successfully"
-                    );
                     break;
 
                 default:
                     throw new Error(
-                        `Unsupported notification event: ${message.fields.routingKey}`
+                        `Unsupported in-app event: ${message.fields.routingKey}`
                     );
             }
+
+            await processedEventRepository.markAsProcessed(
+                event.eventId,
+            );
+
+            logger.info(
+                {
+                    eventId: event.eventId,
+                    routingKey: message.fields.routingKey
+                },
+                "In-app notification processed successfully"
+            );
 
             channel.ack(message);
 
         } catch (error) {
             logger.error(
                 { err: error },
-                "Failed to process notification event"
+                "Failed to process in-app notification event"
             );
 
             const headers = message.properties.headers ?? {};
             const retryCount = Number(headers["x-retry-count"] ?? 0);
+
             if (retryCount < 3) {
                 channel.publish(
                     RABBITMQ_EXCHANGE,
@@ -113,11 +100,14 @@ export function startNotificationConsumer() {
                         persistent: true,
                         headers: {
                             ...headers,
-                            "x-retry-count": retryCount
+                            "x-retry-count": retryCount,
+                            "x-original-queue": IN_APP_NOTIFICATION_QUEUE,
+                            "x-original-routing-key": message.fields.routingKey
                         }
                     }
                 );
             }
+
             channel.ack(message);
         }
     });

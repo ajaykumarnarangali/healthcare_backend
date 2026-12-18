@@ -35,9 +35,15 @@ export async function initRabbitMQ() {
             { durable: true }
         );
 
-        // Main notification queue
+        //Email notification queue
         await rabbitChannel.assertQueue(
-            rabbitmq.NOTIFICATION_QUEUE,
+            rabbitmq.EMAIL_NOTIFICATION_QUEUE,
+            { durable: true }
+        );
+
+        //In app notification queue
+        await rabbitChannel.assertQueue(
+            rabbitmq.IN_APP_NOTIFICATION_QUEUE,
             { durable: true }
         );
 
@@ -47,15 +53,30 @@ export async function initRabbitMQ() {
             { durable: true }
         );
 
-        const routingKeys = [
+        const emailNotificationRoutingKeys = [
             rabbitmq.RABBITMQ_ROUTING_KEYS.USER_EMAIL_VERIFICATION_REQUESTED,
             rabbitmq.RABBITMQ_ROUTING_KEYS.USER_HOSPITAL_ADMIN_INVITATION_REQUESTED,
         ];
 
+        const inAppNotificationRoutingKeys = [
+            rabbitmq.RABBITMQ_ROUTING_KEYS.DOCTOR_ASSIGNED,
+            rabbitmq.RABBITMQ_ROUTING_KEYS.DOCTOR_REMOVED,
+        ];
+
         await Promise.all(
-            routingKeys.map((routingKey) =>
+            emailNotificationRoutingKeys.map((routingKey) =>
                 rabbitChannel.bindQueue(
-                    rabbitmq.NOTIFICATION_QUEUE,
+                    rabbitmq.EMAIL_NOTIFICATION_QUEUE,
+                    rabbitmq.RABBITMQ_EXCHANGE,
+                    routingKey
+                )
+            )
+        );
+
+        await Promise.all(
+            inAppNotificationRoutingKeys.map((routingKey) =>
+                rabbitChannel.bindQueue(
+                    rabbitmq.IN_APP_NOTIFICATION_QUEUE,
                     rabbitmq.RABBITMQ_EXCHANGE,
                     routingKey
                 )

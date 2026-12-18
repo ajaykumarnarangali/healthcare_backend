@@ -5,7 +5,7 @@ import {
     initRabbitMQ,
     expressLoader
 } from "./loaders/init.js";
-import { startNotificationConsumer } from "./consumers/notification.consumer.js";
+import { startNotificationConsumers } from "./consumers/index.js";
 
 const app = express();
 
@@ -14,7 +14,7 @@ async function Loader() {
     await connectDatabase();
     await connectRabbitMQ();
     await initRabbitMQ();
-    startNotificationConsumer();
+    startNotificationConsumers();
     expressLoader(app);
 }
 
