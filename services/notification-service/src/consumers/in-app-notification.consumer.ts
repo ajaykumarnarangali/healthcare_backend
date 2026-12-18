@@ -1,4 +1,3 @@
-
 import { getRabbitMQChannel } from "../loaders/init.js";
 import {
     RABBITMQ_EXCHANGE,
