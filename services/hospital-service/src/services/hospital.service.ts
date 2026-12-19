@@ -523,7 +523,6 @@ export async function removeDoctorAssignment(
         notification_type: NOTIFICATION_TYPES.ASSIGNMENT.DOCTOR_REMOVED
     };
 
-
     try {
         const rabbitChannel = getRabbitMQChannel();
 
@@ -537,7 +536,7 @@ export async function removeDoctorAssignment(
                 ),
             3,
             2000,
-            "Publish doctor assignment notification"
+            "Publish doctor remove assignment notification"
         );
     } catch (error) {
         logger.error(

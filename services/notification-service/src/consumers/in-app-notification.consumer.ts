@@ -6,6 +6,7 @@ import {
     RABBITMQ_ROUTING_KEYS
 } from "../constants/rabbitmq.constants.js";
 import * as processedEventRepository from "../repositories/processed-event.repository.js";
+import * as InappNotificationService from "../services/in-app-notification.service.js";
 import { logger } from "../utils/logger.js";
 
 export function startInAppNotificationConsumer() {
@@ -42,6 +43,16 @@ export function startInAppNotificationConsumer() {
 
             switch (message.fields.routingKey) {
                 case RABBITMQ_ROUTING_KEYS.IN_APP_NOTIFICATION:
+                    await InappNotificationService.createAndEmitNotification(event);
+                    await processedEventRepository.markAsProcessed(event.eventId);
+                    logger.info(
+                        {
+                            email: event.email,
+                            eventId: event.eventId,
+                            routingKey: message.fields.routingKey,
+                        },
+                        "Email verification notification processed successfully"
+                    );
                     break;
 
                 default:
