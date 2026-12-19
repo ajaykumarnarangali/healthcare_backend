@@ -1,6 +1,7 @@
 import type { Server as HttpServer } from "node:http";
 import { Server, type Socket } from "socket.io";
 import { socketAuthMiddleware } from "../middlewares/auth/socketAuthMiddleware.js";
+import { SOCKET_ROOM_KEYS } from "../constants/web-socket.constant.js";
 
 
 let io: Server;
@@ -24,12 +25,12 @@ export async function initWebSocket(server: HttpServer) {
 
     io.on("connection", (socket: Socket) => {
         const userId = socket.data.userId;
+        const roomKey = SOCKET_ROOM_KEYS.USER_NOTIFICATION(userId)
 
         console.log(`User connected: ${userId}`);
 
-        socket.join(`user:${userId}`);
+        socket.join(roomKey);
 
-        console.log("Test notification emitted");
         socket.on("disconnect", (reason) => {
             console.log(`User disconnected: ${userId}`, reason);
         });

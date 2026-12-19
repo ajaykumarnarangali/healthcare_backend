@@ -12,9 +12,10 @@ export const notificationEventSchema = z.object({
     }).uuid("Recipient ID must be a valid UUID"),
 
     actorId: z.string({
-        required_error: "Actor ID is required",
         invalid_type_error: "Actor ID must be a string"
-    }).uuid("Actor ID must be a valid UUID"),
+    })
+        .uuid("Actor ID must be a valid UUID")
+        .nullable(),
 
     title: z.string({
         required_error: "Notification title is required",

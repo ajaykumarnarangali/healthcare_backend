@@ -59,8 +59,7 @@ export async function initRabbitMQ() {
         ];
 
         const inAppNotificationRoutingKeys = [
-            rabbitmq.RABBITMQ_ROUTING_KEYS.DOCTOR_ASSIGNED,
-            rabbitmq.RABBITMQ_ROUTING_KEYS.DOCTOR_REMOVED,
+            rabbitmq.RABBITMQ_ROUTING_KEYS.IN_APP_NOTIFICATION
         ];
 
         await Promise.all(
