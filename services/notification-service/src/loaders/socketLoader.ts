@@ -21,7 +21,7 @@ export async function initWebSocket(server: HttpServer) {
     });
 
     io.use(socketAuthMiddleware);
-    
+
     io.on("connection", (socket: Socket) => {
         const userId = socket.data.userId;
 
@@ -29,13 +29,14 @@ export async function initWebSocket(server: HttpServer) {
 
         socket.join(`user:${userId}`);
 
+        console.log("Test notification emitted");
         socket.on("disconnect", (reason) => {
             console.log(`User disconnected: ${userId}`, reason);
         });
     });
 
-    io.on("connection_error", (error) => {
-        console.log(error.message);
+    io.engine.on("connection_error", (error) => {
+        console.log("Socket.IO connection error:", error.message);
     });
 }
 
