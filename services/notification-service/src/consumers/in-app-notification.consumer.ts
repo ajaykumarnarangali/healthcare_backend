@@ -41,12 +41,7 @@ export function startInAppNotificationConsumer() {
             }
 
             switch (message.fields.routingKey) {
-                case RABBITMQ_ROUTING_KEYS.DOCTOR_ASSIGNED:
-
-                    break;
-
-                case RABBITMQ_ROUTING_KEYS.DOCTOR_REMOVED:
-
+                case RABBITMQ_ROUTING_KEYS.IN_APP_NOTIFICATION:
                     break;
 
                 default:

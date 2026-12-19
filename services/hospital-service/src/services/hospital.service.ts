@@ -1,12 +1,17 @@
 import { getRedisClient } from "../loaders/redisLoader.js";
 import { APIError } from "../error/APIError.js";
 import { retry } from "../utils/retry.js";
-import { STATUS_CODES, type UserRole, REDIS_KEYS } from "../constants/index.js";
+import { NOTIFICATION_TYPES } from "../constants/notification.constant.js";
 import { uploadImage, deleteImage } from "../utils/imageUpload.js";
 import * as hospitalRepository from "../repositories/hospital.repository.js";
 import * as deptRepository from "../repositories/department.repository.js";
 import * as userGrpcService from "../services/user.grpc.service.js";
 import { logger } from "../utils/logger.js";
+import {
+    STATUS_CODES, type UserRole,
+    REDIS_KEYS, RABBITMQ_EXCHANGE,
+    RABBITMQ_ROUTING_KEYS
+} from "../constants/index.js";
 import {
     type HospitalCreationBody,
     type HospitalUpdaionBody,
@@ -14,6 +19,7 @@ import {
     type GetHospitalsSummaryPathParam,
     type AssignDoctor
 } from "../contracts/hospital/schema.js";
+import { getRabbitMQChannel } from "../loaders/queueLoader.js";
 
 interface HospitalCreationData extends HospitalCreationBody {
     image_url?: string;
@@ -413,13 +419,12 @@ export async function assignDoctor(userId: string, payLoad: AssignDoctor) {
         );
     }
 
+    let assignedData;
     try {
-        const assignedData = await hospitalRepository.assignDoctor(
+        assignedData = await hospitalRepository.assignDoctor(
             payLoad,
             hospitalId
         );
-
-        return assignedData;
     } catch (error: any) {
         if (error.code === "23505") {
             throw new APIError(
@@ -430,6 +435,40 @@ export async function assignDoctor(userId: string, payLoad: AssignDoctor) {
 
         throw error;
     }
+
+    const eventId = crypto.randomUUID();
+    const notificationMessageBody = {
+        eventId,
+        recipientId: payLoad.doctorId,
+        actorId: userId,
+        title: "New Hospital Assignment",
+        content: `You have been assigned to ${hospital.name} in the ${department.name} department.`,
+        notification_type: NOTIFICATION_TYPES.ASSIGNMENT.DOCTOR_ASSIGNED
+    }
+
+    try {
+        const rabbitChannel = getRabbitMQChannel();
+
+        await retry(
+            () =>
+                rabbitChannel.publish(
+                    RABBITMQ_EXCHANGE,
+                    RABBITMQ_ROUTING_KEYS.IN_APP_NOTIFICATION,
+                    Buffer.from(JSON.stringify(notificationMessageBody)),
+                    { persistent: true }
+                ),
+            3,
+            2000,
+            "Publish doctor assignment notification"
+        );
+    } catch (error) {
+        logger.error(
+            { err: error, eventId, doctorId: payLoad.doctorId },
+            "Failed to publish doctor assignment notification"
+        );
+    }
+
+    return assignedData;
 }
 
 export async function removeDoctorAssignment(
@@ -471,6 +510,39 @@ export async function removeDoctorAssignment(
         throw new APIError(
             STATUS_CODES.NOT_FOUND,
             "Doctor assignment not found"
+        );
+    }
+
+    const eventId = crypto.randomUUID();
+    const notificationMessageBody = {
+        eventId,
+        recipientId: deletedAssignment.doctorId,
+        actorId: userId,
+        title: "Hospital Assignment Removed",
+        content: `You have been removed from ${hospital.name}.`,
+        notification_type: NOTIFICATION_TYPES.ASSIGNMENT.DOCTOR_REMOVED
+    };
+
+
+    try {
+        const rabbitChannel = getRabbitMQChannel();
+
+        await retry(
+            () =>
+                rabbitChannel.publish(
+                    RABBITMQ_EXCHANGE,
+                    RABBITMQ_ROUTING_KEYS.IN_APP_NOTIFICATION,
+                    Buffer.from(JSON.stringify(notificationMessageBody)),
+                    { persistent: true }
+                ),
+            3,
+            2000,
+            "Publish doctor assignment notification"
+        );
+    } catch (error) {
+        logger.error(
+            { err: error, eventId, doctorId: deletedAssignment.doctorId },
+            "Failed to publish doctor remove assignment notification"
         );
     }
 

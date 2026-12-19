@@ -12,12 +12,8 @@ export const RABBITMQ_ROUTING_KEYS = {
 
     USER_HOSPITAL_ADMIN_INVITATION_REQUESTED:
         "user.hospital_admin_invitation.requested",
-        
-    // In-app notification events
-    DOCTOR_ASSIGNED:
-        "doctor.assigned",
 
-    DOCTOR_REMOVED:
-        "doctor.removed",
+    // In-app notification events
+    IN_APP_NOTIFICATION: "notification.in_app",
 
 } as const;

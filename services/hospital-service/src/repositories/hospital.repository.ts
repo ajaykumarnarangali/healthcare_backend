@@ -38,7 +38,7 @@ export async function findHospitalById(id: string) {
     const pool = getPool();
 
     const result = await pool.query(
-        `SELECT id,status, image_public_id
+        `SELECT id ,status ,name ,image_public_id
          FROM hospitals
          WHERE id = $1
          LIMIT 1`,
@@ -371,7 +371,7 @@ export async function removeDoctorAssignment(
     const query = `
         DELETE FROM doctor_hospitals
         WHERE id = $1 AND hospital_id = $2
-        RETURNING id
+        RETURNING id ,doctor_id
     `;
 
     const result = await pool.query(query, [assignmentId, hospitalId]);
